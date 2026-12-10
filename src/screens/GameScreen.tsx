@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
 import { mockQuestions } from '../utils/questions';
@@ -22,8 +22,13 @@ export function GameScreen({ navigation }: GameScreenProps) {
   const { gameState, submitAnswer, nextTurnOrRound } = useGame();
   const [showResults, setShowResults] = useState(false);
 
+  useEffect(() => {
+    if (gameState.gamePhase === 'finished') {
+      navigation.replace('Results');
+    }
+  }, [gameState.gamePhase, navigation]);
+
   if (gameState.gamePhase === 'finished') {
-    navigation.replace('Results');
     return null;
   }
 
@@ -82,8 +87,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
       ) : (
         <View style={styles.resultsContainer}>
           <SortBoard
-            answers={currentQuestion.answers}
-            correctPositions={correctPositions}
+            answers={gameState.rounds[gameState.rounds.length - 1].attempts[0]}
             showResults
           />
           <View style={styles.resultsInfo}>

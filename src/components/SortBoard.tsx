@@ -5,15 +5,13 @@ import { AnswerCard } from './AnswerCard';
 
 interface SortBoardProps {
   answers: Answer[];
-  correctPositions?: number[];
   onSubmit?: (sortedAnswers: Answer[]) => void;
   showResults?: boolean;
 }
 
-export function SortBoard({ answers, correctPositions = [], onSubmit, showResults }: SortBoardProps) {
-  const [sortedAnswers, setSortedAnswers] = useState<Answer[]>(
-    // Shuffle answers initially
-    [...answers].sort(() => Math.random() - 0.5)
+export function SortBoard({ answers, onSubmit, showResults }: SortBoardProps) {
+  const [sortedAnswers, setSortedAnswers] = useState<Answer[]>(() =>
+    showResults ? [...answers] : [...answers].sort(() => Math.random() - 0.5)
   );
 
   const moveAnswer = (fromIndex: number, toIndex: number) => {
@@ -31,12 +29,14 @@ export function SortBoard({ answers, correctPositions = [], onSubmit, showResult
 
   return (
     <View style={styles.container}>
-      <Text style={styles.instruction}>Tap arrows to reorder answers</Text>
+      <Text style={styles.instruction}>
+        {showResults ? 'Your submitted answers' : 'Tap arrows to reorder answers'}
+      </Text>
       <ScrollView style={styles.answersContainer}>
         {sortedAnswers.map((answer, index) => (
           <View key={answer.id} style={styles.answerRow}>
             <View style={styles.controls}>
-              {index > 0 && (
+              {!showResults && index > 0 && (
                 <TouchableOpacity
                   style={styles.arrowButton}
                   onPress={() => moveAnswer(index, index - 1)}
@@ -44,7 +44,7 @@ export function SortBoard({ answers, correctPositions = [], onSubmit, showResult
                   <Text style={styles.arrow}>▲</Text>
                 </TouchableOpacity>
               )}
-              {index < sortedAnswers.length - 1 && (
+              {!showResults && index < sortedAnswers.length - 1 && (
                 <TouchableOpacity
                   style={styles.arrowButton}
                   onPress={() => moveAnswer(index, index + 1)}
@@ -59,7 +59,7 @@ export function SortBoard({ answers, correctPositions = [], onSubmit, showResult
                 position={index}
                 isCorrect={
                   showResults
-                    ? correctPositions.includes(index)
+                    ? answer.correctPosition === index
                     : undefined
                 }
               />

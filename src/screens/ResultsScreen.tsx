@@ -18,6 +18,10 @@ type ResultsScreenProps = {
 export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const { gameState, resetGame } = useGame();
 
+  if (gameState.teams.length === 0) {
+    return null;
+  }
+
   const winner = gameState.teams.reduce((prev, current) =>
     current.score > prev.score ? current : prev
   );
@@ -26,7 +30,7 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
 
   const handlePlayAgain = () => {
     resetGame();
-    navigation.navigate('Home');
+    navigation.popTo('Home');
   };
 
   return (
@@ -77,7 +81,7 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
           style={styles.homeButton}
           onPress={() => {
             resetGame();
-            navigation.navigate('Home');
+            navigation.popTo('Home');
           }}
         >
           <Text style={styles.homeButtonText}>Back to Home</Text>
