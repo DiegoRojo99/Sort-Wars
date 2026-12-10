@@ -95,6 +95,7 @@ npm start
    - Or press `i` for iOS simulator
 
 Run the gameplay-rule tests with `npm test`.
+See [question bank guidance](docs/Questions.md) for question sources, review, and selection.
 
 ---
 

@@ -7,7 +7,7 @@ This document defines the intended rules for configurable matches. The existing 
 - Two teams choose non-empty names of up to 20 characters.
 - Choose **2, 4, 6, 8, 10, or 12 rounds**. The default is six. An even number gives each team the same number of starting turns.
 - Choose an untimed match or a time limit of **30, 60, or 90 seconds per team turn**. The default is untimed.
-- Questions are drawn randomly from a mixed question bank, with no question repeated within a match.
+- Questions are drawn randomly from a mixed question bank, with no question repeated within a match. When the previous match's questions are available, prefer other questions and reuse only as many as necessary.
 - Only round counts for which enough eligible questions are available can be started. The app must explain unavailable choices rather than silently changing the settings or repeating questions.
 - Team names, round count, time limit, and selected questions remain fixed after the match starts. App preferences such as sound are separate from match rules.
 

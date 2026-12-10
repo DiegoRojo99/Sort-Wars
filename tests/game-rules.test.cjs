@@ -5,7 +5,8 @@ const {
   createAnswerSlots, selectAnswer, removeAnswer, getSelectedMoveTarget, moveSelectedAnswer,
 } = require('../src/utils/gameRules.ts');
 const { calculatePoints } = require('../src/utils/scoring.ts');
-const { mockQuestions } = require('../src/utils/questions.ts');
+const { mockQuestions, questionBank } = require('../src/utils/questions.ts');
+const { validateQuestionBank, selectQuestions } = require('../src/utils/questionSelection.ts');
 
 test('six rounds alternate their starting team independently of prior turns', () => {
   const sequences = Array.from({ length: 6 }, (_, index) =>
@@ -84,12 +85,52 @@ test('previously discovered positions do not score again on a rebound', () => {
   });
 });
 
-test('the game has six distinct questions with six ordered answers each', () => {
+test('the question bank is valid and keeps the existing six-round game', () => {
   assert.equal(mockQuestions.length, 6);
-  assert.equal(new Set(mockQuestions.map(question => question.id)).size, 6);
-  for (const question of mockQuestions) {
-    assert.equal(question.answers.length, 6);
-    assert.equal(new Set(question.answers.map(answer => answer.id)).size, 6);
-    assert.deepEqual(question.answers.map(answer => answer.correctPosition).sort((a, b) => a - b), [0, 1, 2, 3, 4, 5]);
+  assert.ok(questionBank.length >= 12);
+  assert.doesNotThrow(() => validateQuestionBank(questionBank));
+});
+
+test('question validation rejects duplicate IDs, answers, positions and invalid metadata', () => {
+  const question = questionBank[0];
+  assert.throws(() => validateQuestionBank([question, question]), /duplicate question ID/);
+  assert.throws(() => validateQuestionBank([{ ...question, sources: [] }]), /HTTPS source/);
+  assert.throws(() => validateQuestionBank([{ ...question, lastReviewed: '2026-02-30' }]), /review date/);
+  const duplicateAnswer = { ...question.answers[1], text: question.answers[0].text.toUpperCase() };
+  assert.throws(() => validateQuestionBank([{ ...question, answers: [question.answers[0], duplicateAnswer, ...question.answers.slice(2)] }]), /duplicate answers/);
+  const duplicatePosition = { ...question.answers[1], correctPosition: 0 };
+  assert.throws(() => validateQuestionBank([{ ...question, answers: [question.answers[0], duplicatePosition, ...question.answers.slice(2)] }]), /answer positions/);
+});
+
+test('question selection avoids repeats in a match and prefers questions not used in the previous match', () => {
+  const previous = questionBank.slice(0, 12).map(question => question.id);
+  const freshMatch = selectQuestions(questionBank, 6, previous);
+  assert.equal(new Set(freshMatch.map(question => question.id)).size, 6);
+  assert.ok(freshMatch.every(question => !previous.includes(question.id)));
+
+  const longerMatch = selectQuestions(questionBank, 12, previous);
+  assert.equal(new Set(longerMatch.map(question => question.id)).size, 12);
+  assert.equal(longerMatch.filter(question => !previous.includes(question.id)).length, questionBank.length - previous.length);
+});
+
+test('question selection rejects insufficient content and invalid counts', () => {
+  assert.throws(() => selectQuestions(questionBank, questionBank.length + 1), /Cannot select/);
+  for (const count of [0, -1, 1.5, NaN]) {
+    assert.throws(() => selectQuestions(questionBank, count), /Cannot select/);
+  }
+});
+
+test('question selection shuffles without changing the source bank', () => {
+  const original = Math.random;
+  const ids = questionBank.map(question => question.id);
+  try {
+    Math.random = () => 0;
+    const first = selectQuestions(questionBank, 6).map(question => question.id);
+    Math.random = () => 0.999999;
+    const second = selectQuestions(questionBank, 6).map(question => question.id);
+    assert.notDeepEqual(first, second);
+    assert.deepEqual(questionBank.map(question => question.id), ids);
+  } finally {
+    Math.random = original;
   }
 });

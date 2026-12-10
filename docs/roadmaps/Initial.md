@@ -31,13 +31,15 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 **Outcome:** Matches can draw valid, varied questions rather than relying on the same six in the same order.
 
-- [ ] Define question metadata for categories, difficulty, sources, and any facts that need periodic review.
-- [ ] Create a process for writing, fact-checking, and maintaining questions; avoid answer text that reveals the ordering.
-- [ ] Expand the question bank across suitable topics and difficulties.
-- [ ] Validate unique IDs, six distinct answers, complete ordering, and required metadata.
-- [ ] Select questions without repetition within a match, respecting chosen settings and the available bank.
-- [ ] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
-- [ ] Test selection, validation, and insufficient-content cases.
+- [x] Define question metadata for categories, difficulty, sources, and any facts that need periodic review.
+- [x] Create a process for writing, fact-checking, and maintaining questions; avoid answer text that reveals the ordering.
+- [x] Expand the question bank across suitable topics and difficulties.
+- [x] Validate unique IDs, six distinct answers, complete ordering, and required metadata.
+- [x] Select questions without repetition within a match, respecting chosen settings and the available bank.
+- [x] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
+- [x] Test selection, validation, and insufficient-content cases.
+
+The bank and selection helper are ready for phase 3; the existing game still uses its fixed six questions. See [question bank guidance](../Questions.md).
 
 ## 3. Make the game engine configurable
 

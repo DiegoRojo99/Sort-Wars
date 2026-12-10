@@ -4,10 +4,18 @@ export interface Answer {
   correctPosition: number;
 }
 
+export type QuestionCategory = 'science' | 'geography' | 'entertainment' | 'history' | 'sports';
+export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
+
 export interface Question {
   id: string;
   text: string;
   answers: Answer[];
+  category: QuestionCategory;
+  difficulty: QuestionDifficulty;
+  sources: string[];
+  lastReviewed: string;
+  reviewAfter: string | null;
 }
 
 export interface Team {
