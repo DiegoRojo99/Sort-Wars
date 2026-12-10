@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Answer } from '../types/game';
+import { fonts, GameColors } from '../theme';
 import { AnswerCard } from './AnswerCard';
+import { PrimaryButton } from './PrimaryButton';
 
 interface SortBoardProps {
   answers: Answer[];
+  colors: GameColors;
   onSubmit?: (sortedAnswers: Answer[]) => void;
   showResults?: boolean;
 }
 
-export function SortBoard({ answers, onSubmit, showResults }: SortBoardProps) {
+export function SortBoard({ answers, colors, onSubmit, showResults }: SortBoardProps) {
   const [sortedAnswers, setSortedAnswers] = useState<Answer[]>(() =>
     showResults ? [...answers] : [...answers].sort(() => Math.random() - 0.5)
   );
@@ -21,57 +24,54 @@ export function SortBoard({ answers, onSubmit, showResults }: SortBoardProps) {
     setSortedAnswers(newAnswers);
   };
 
-  const handleSubmit = () => {
-    if (onSubmit) {
-      onSubmit(sortedAnswers);
-    }
-  };
-
   return (
     <View style={styles.container}>
-      <Text style={styles.instruction}>
-        {showResults ? 'Your submitted answers' : 'Tap arrows to reorder answers'}
-      </Text>
-      <ScrollView style={styles.answersContainer}>
-        {sortedAnswers.map((answer, index) => (
-          <View key={answer.id} style={styles.answerRow}>
-            <View style={styles.controls}>
-              {!showResults && index > 0 && (
-                <TouchableOpacity
-                  style={styles.arrowButton}
-                  onPress={() => moveAnswer(index, index - 1)}
-                >
-                  <Text style={styles.arrow}>▲</Text>
-                </TouchableOpacity>
-              )}
-              {!showResults && index < sortedAnswers.length - 1 && (
-                <TouchableOpacity
-                  style={styles.arrowButton}
-                  onPress={() => moveAnswer(index, index + 1)}
-                >
-                  <Text style={styles.arrow}>▼</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            <View style={styles.cardContainer}>
-              <AnswerCard
-                answer={answer}
-                position={index}
-                isCorrect={
-                  showResults
-                    ? answer.correctPosition === index
-                    : undefined
-                }
-              />
-            </View>
-          </View>
-        ))}
+      <View style={styles.heading}>
+        <Text style={[styles.headingLabel, { color: colors.text }]}>{showResults ? 'Your results' : 'Set your order'}</Text>
+        <Text style={[styles.instruction, { color: colors.muted }]}>
+          {showResults ? 'This turn' : 'Use the arrows to sort'}
+        </Text>
+      </View>
+      <ScrollView style={styles.answersContainer} showsVerticalScrollIndicator>
+        <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {sortedAnswers.map((answer, index) => {
+            const isCorrect = showResults ? answer.correctPosition === index : undefined;
+            return (
+              <View
+                key={answer.id}
+                style={[styles.answerRow, { borderBottomColor: colors.border }, index === sortedAnswers.length - 1 && styles.lastRow]}
+              >
+                <AnswerCard answer={answer} position={index} isCorrect={isCorrect} colors={colors} />
+                {!showResults && (
+                  <View style={[styles.controls, { borderColor: colors.border }]}>
+                    <Pressable
+                      style={({ pressed }) => [styles.arrowButton, pressed && { backgroundColor: colors.primarySoft }]}
+                      onPress={() => moveAnswer(index, index - 1)}
+                      disabled={index === 0}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Move ${answer.text} up`}
+                      accessibilityState={{ disabled: index === 0 }}
+                    >
+                      <Text style={[styles.arrow, { color: colors.primary }, index === 0 && { color: colors.muted, opacity: 0.45 }]}>↑</Text>
+                    </Pressable>
+                    <Pressable
+                      style={({ pressed }) => [styles.arrowButton, pressed && { backgroundColor: colors.primarySoft }]}
+                      onPress={() => moveAnswer(index, index + 1)}
+                      disabled={index === sortedAnswers.length - 1}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Move ${answer.text} down`}
+                      accessibilityState={{ disabled: index === sortedAnswers.length - 1 }}
+                    >
+                      <Text style={[styles.arrow, { color: colors.primary }, index === sortedAnswers.length - 1 && { color: colors.muted, opacity: 0.45 }]}>↓</Text>
+                    </Pressable>
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
-      {onSubmit && (
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitText}>Submit Answer</Text>
-        </TouchableOpacity>
-      )}
+      {onSubmit && <PrimaryButton label="Lock in answers" onPress={() => onSubmit(sortedAnswers)} colors={colors} />}
     </View>
   );
 }
@@ -79,49 +79,50 @@ export function SortBoard({ answers, onSubmit, showResults }: SortBoardProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
+    minHeight: 0,
+  },
+  heading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingTop: 18,
+    paddingBottom: 10,
+  },
+  headingLabel: {
+    fontFamily: fonts.heading,
+    fontSize: 16,
   },
   instruction: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 16,
-    color: '#666',
+    fontFamily: fonts.body,
+    fontSize: 12,
   },
   answersContainer: {
     flex: 1,
   },
+  list: {
+    borderWidth: 1,
+  },
   answerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    minHeight: 53,
+    borderBottomWidth: 1,
+  },
+  lastRow: {
+    borderBottomWidth: 0,
   },
   controls: {
-    marginRight: 8,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    borderLeftWidth: 1,
   },
   arrowButton: {
-    padding: 8,
-    backgroundColor: '#007bff',
-    borderRadius: 4,
-    marginVertical: 2,
-  },
-  arrow: {
-    color: '#fff',
-    fontSize: 16,
-  },
-  cardContainer: {
-    flex: 1,
-  },
-  submitButton: {
-    backgroundColor: '#28a745',
-    padding: 16,
-    borderRadius: 12,
-    marginTop: 16,
+    width: 44,
+    height: 52,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  submitText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
+  arrow: {
+    fontSize: 22,
   },
 });

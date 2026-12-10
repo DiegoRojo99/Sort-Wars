@@ -1,57 +1,72 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Team } from '../types/game';
+import { fonts, GameColors } from '../theme';
 
 interface TeamScoreProps {
   team: Team;
+  teamIndex: number;
+  colors: GameColors;
   isActive?: boolean;
 }
 
-export function TeamScore({ team, isActive }: TeamScoreProps) {
+export function TeamScore({ team, teamIndex, colors, isActive }: TeamScoreProps) {
   return (
-    <View style={[styles.container, isActive && styles.active]}>
-      <Text style={styles.teamName}>{team.name}</Text>
-      <Text style={styles.score}>{team.score}</Text>
-      {isActive && <View style={styles.indicator} />}
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: isActive ? colors.primarySoft : colors.surface, borderColor: colors.border },
+        isActive && { borderBottomColor: colors.primary },
+      ]}
+      accessible
+      accessibilityLabel={`${team.name}, ${team.score} points${isActive ? ', current team' : ''}`}
+    >
+      <View style={styles.details}>
+        <Text style={[styles.teamLabel, { color: colors.muted }]}>TEAM {teamIndex === 0 ? '01' : '02'}</Text>
+        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{team.name}</Text>
+        <Text style={[styles.status, { color: isActive ? colors.primary : colors.muted }]}>
+          {isActive ? 'UP NOW' : 'WAITING'}
+        </Text>
+      </View>
+      <Text style={[styles.score, { color: colors.text }]}>{String(team.score).padStart(2, '0')}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 150,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderBottomWidth: 3,
   },
-  active: {
-    borderColor: '#007bff',
-    borderWidth: 3,
+  details: {
+    flex: 1,
+    minWidth: 0,
+  },
+  teamLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    letterSpacing: 0.6,
   },
   teamName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontFamily: fonts.heading,
+    fontSize: 14,
+    marginTop: 3,
+  },
+  status: {
+    fontFamily: fonts.bodyStrong,
+    fontSize: 10,
+    letterSpacing: 0.5,
+    marginTop: 3,
   },
   score: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#007bff',
-  },
-  indicator: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#28a745',
+    fontFamily: fonts.monoBold,
+    fontSize: 24,
+    marginLeft: 6,
   },
 });
