@@ -1,0 +1,113 @@
+# Sort Wars: initial roadmap
+
+## Goal
+
+Turn the existing two-team, pass-the-phone prototype into a complete, replayable Android game ready for an initial Play Store release.
+
+The current game already has team setup, six fixed questions, alternating turns, rebounds, handoffs, scoring, and a results screen. Match settings and question selection are not yet configurable, and game state is currently held in memory.
+
+## Product direction
+
+- Keep the game playable offline, without accounts or a backend for the initial release.
+- Preserve the competitive editorial visual identity: clear typography, restrained color, and a game-like feel without a generic dashboard.
+- Keep the existing six-round, untimed rules as the starting configuration unless a new rule is explicitly chosen.
+- Treat the phases below as dependency order, not a calendar. Test each feature as it is built; polish and device testing continue throughout.
+
+## 1. Define configurable match rules
+
+**Outcome:** A clear contract for creating and playing a match, before building settings controls.
+
+- [ ] Define match configuration: team names, number of rounds, optional time limit, and question selection.
+- [ ] Choose supported round counts and defaults, constrained by the number of eligible questions.
+- [ ] Decide whether the time limit applies to each team turn or the whole round, and how rebounds affect it. Include an untimed option.
+- [ ] Define what happens when time expires with an incomplete answer, and how pausing, backgrounding, and returning to the app affect the timer.
+- [ ] Define how alternating starting teams, three-turn maximum, locked answers, scoring, early completion, and ties work for every supported match length.
+- [ ] Define what can be changed before a match and what remains fixed once it starts.
+- [ ] Document the chosen rules and acceptance cases before implementation.
+
+## 2. Build the question foundation
+
+**Depends on:** Phase 1's configuration and rule decisions.
+
+**Outcome:** Matches can draw valid, varied questions rather than relying on the same six in the same order.
+
+- [ ] Define question metadata for categories, difficulty, sources, and any facts that need periodic review.
+- [ ] Create a process for writing, fact-checking, and maintaining questions; avoid answer text that reveals the ordering.
+- [ ] Expand the question bank across suitable topics and difficulties.
+- [ ] Validate unique IDs, six distinct answers, complete ordering, and required metadata.
+- [ ] Select questions without repetition within a match, respecting chosen settings and the available bank.
+- [ ] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
+- [ ] Test selection, validation, and insufficient-content cases.
+
+## 3. Make the game engine configurable
+
+**Depends on:** Phases 1 and 2.
+
+**Outcome:** The existing game flow follows a match's selected configuration reliably.
+
+- [ ] Store match configuration and the selected questions with the match instead of relying on fixed globals.
+- [ ] Support the chosen round counts while preserving alternating starters, rebounds, scoring, early completion, and final results.
+- [ ] Implement the chosen timer behavior, including handoffs, expiry, backgrounding, and incomplete answers; untimed matches must still work.
+- [ ] Ensure turn submission and timeout cannot score or advance the same turn twice.
+- [ ] Update round, turn, and question progress to reflect the actual match.
+- [ ] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
+
+## 4. Create the app and match-setup experience
+
+**Depends on:** Phase 3 for working match options.
+
+**Outcome:** Players can navigate the app and create a match that reflects their choices.
+
+- [ ] Design a home screen with clear paths to create a match, resume an available match, learn the rules, and open settings.
+- [ ] Build a match-creation flow for team names, round count, time limit, and available question options.
+- [ ] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
+- [ ] Summarize match settings before play; keep the flow quick for a group passing one phone.
+- [ ] Update the handoff, gameplay, and results screens to communicate the selected rules and progress.
+- [ ] Add a rematch flow that retains appropriate settings and selects fresh questions where possible.
+
+## 5. Persistence and app settings
+
+**Depends on:** Stable match and navigation state from phases 3 and 4.
+
+**Outcome:** Players can leave and return without unexpectedly losing a game or their preferences.
+
+- [ ] Save and restore an in-progress match, including its configuration, selected questions, turn phase, locked answers, and timer state.
+- [ ] Offer an explicit choice to resume or discard an interrupted match, and confirm before abandoning one.
+- [ ] Persist relevant preferences, such as sound and haptics, and provide a way to change them.
+- [ ] Define and test recovery from missing, outdated, or invalid saved data.
+- [ ] Verify app backgrounding, process termination, relaunch, and timed-match recovery on Android.
+
+## 6. Game feel, onboarding, and accessibility
+
+**Depends on:** The core flows from phases 3-5.
+
+**Outcome:** First-time players understand the game, and groups enjoy playing it repeatedly.
+
+- [ ] Add a concise tutorial covering selection, sorting, scoring, rebounds, and passing the phone.
+- [ ] Show a clear answer reveal at the appropriate point without exposing unsolved answers during rebounds.
+- [ ] Improve feedback for selections, correct positions, round transitions, and the final winner or tie.
+- [ ] Add restrained animation, optional sound, and optional haptics consistent with the visual identity.
+- [ ] Check touch targets, text scaling, contrast, screen-reader labels, reduced-motion behavior, and light and dark themes.
+- [ ] Test long team names, long answers, small screens, and common Android navigation gestures.
+
+## 7. Playtest and release
+
+**Depends on:** Phases 1-6 reaching a stable, playable state.
+
+**Outcome:** A tested release candidate and the materials needed to publish it.
+
+- [ ] Test complete matches on physical Android devices, including offline play, interruptions, timers, and rematches.
+- [ ] Run a closed playtest; collect feedback on rules, question quality, match length, usability, and replayability.
+- [ ] Fix release-blocking crashes, game-state errors, accessibility issues, and unclear interactions; repeat testing.
+- [ ] Prepare an app icon, screenshots, store description, support contact, and privacy information appropriate to the final app.
+- [ ] Review current Google Play requirements for testing, target SDK, data safety, content rating, signing, and publishing.
+- [ ] Produce and verify a signed Play Store build; keep signing credentials secure.
+- [ ] Publish only after the release candidate passes the agreed checks.
+
+## Later, if playtesting supports it
+
+- [ ] Match history and local statistics.
+- [ ] More categories and themed question packs.
+- [ ] Additional game modes or configurable rules.
+- [ ] Localization.
+- [ ] Evaluate online multiplayer, accounts, or monetization separately; none are required for the initial release.
