@@ -1,29 +1,26 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { Answer } from '../types/game';
+import { Answer, AnswerSlot } from '../types/game';
 import { fonts, GameColors } from '../theme';
 import { AnswerCard } from './AnswerCard';
 import { PrimaryButton } from './PrimaryButton';
-import { createAnswerSlots, getSelectedMoveTarget, moveSelectedAnswer, removeAnswer, selectAnswer } from '../utils/gameRules';
+import { getSelectedMoveTarget } from '../utils/gameRules';
 
 interface SortBoardProps {
   answers: Answer[];
+  slots: AnswerSlot[];
   colors: GameColors;
-  onSubmit?: (sortedAnswers: Answer[]) => void;
+  onSelect?: (answer: Answer) => void;
+  onMove?: (index: number, direction: -1 | 1) => void;
+  onRemove?: (index: number) => void;
+  onSubmit?: () => void;
   showResults?: boolean;
-  isRebound?: boolean;
   lockedPositions?: number[];
 }
 
-export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, lockedPositions = [] }: SortBoardProps) {
-  const [slots, setSlots] = useState(() =>
-    showResults ? [...answers] : createAnswerSlots(answers, lockedPositions)
-  );
-  const [answerOrder] = useState(() =>
-    showResults || isRebound ? [...answers] : [...answers].sort(() => Math.random() - 0.5)
-  );
+export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, onSubmit, showResults, lockedPositions = [] }: SortBoardProps) {
   const selectedAnswers = slots.filter((answer): answer is Answer => answer !== null);
-  const availableAnswers = answerOrder.filter(answer => !selectedAnswers.some(selected => selected.id === answer.id));
+  const availableAnswers = answers.filter(answer => !selectedAnswers.some(selected => selected.id === answer.id));
   const allSelected = selectedAnswers.length === answers.length;
 
   return (
@@ -50,7 +47,7 @@ export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, l
                     styles.choice,
                     { backgroundColor: pressed ? colors.primarySoft : colors.surface, borderColor: colors.border },
                   ]}
-                  onPress={() => setSlots(current => selectAnswer(current, answer))}
+                  onPress={() => onSelect?.(answer)}
                   accessibilityRole="button"
                   accessibilityLabel={`Select ${answer.text}`}
                 >
@@ -78,12 +75,12 @@ export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, l
                 key={index}
                 style={[styles.answerRow, { borderBottomColor: colors.border }, index === slots.length - 1 && styles.lastRow]}
               >
-                <AnswerCard answer={answer} position={index} isCorrect={isCorrect} isLocked={isLocked} colors={colors} />
+                <AnswerCard answer={answer} position={index} isCorrect={isCorrect} isLocked={isLocked} showResults={showResults} colors={colors} />
                 {!showResults && !isLocked && answer && (
                   <View style={[styles.controls, { borderColor: colors.border }]}>
                     <Pressable
                       style={({ pressed }) => [styles.arrowButton, pressed && { backgroundColor: colors.primarySoft }]}
-                      onPress={() => setSlots(current => moveSelectedAnswer(current, index, -1, lockedPositions))}
+                      onPress={() => onMove?.(index, -1)}
                       disabled={upIndex === null}
                       accessibilityRole="button"
                       accessibilityLabel={`Move ${answer.text} up`}
@@ -93,7 +90,7 @@ export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, l
                     </Pressable>
                     <Pressable
                       style={({ pressed }) => [styles.arrowButton, pressed && { backgroundColor: colors.primarySoft }]}
-                      onPress={() => setSlots(current => moveSelectedAnswer(current, index, 1, lockedPositions))}
+                      onPress={() => onMove?.(index, 1)}
                       disabled={downIndex === null}
                       accessibilityRole="button"
                       accessibilityLabel={`Move ${answer.text} down`}
@@ -103,7 +100,7 @@ export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, l
                     </Pressable>
                     <Pressable
                       style={({ pressed }) => [styles.arrowButton, pressed && { backgroundColor: colors.primarySoft }]}
-                      onPress={() => setSlots(current => removeAnswer(current, index, lockedPositions))}
+                      onPress={() => onRemove?.(index)}
                       accessibilityRole="button"
                       accessibilityLabel={`Remove ${answer.text} from your order`}
                     >
@@ -119,7 +116,7 @@ export function SortBoard({ answers, colors, onSubmit, showResults, isRebound, l
       {onSubmit && (
         <PrimaryButton
           label="Lock in answers"
-          onPress={() => onSubmit(selectedAnswers)}
+          onPress={onSubmit}
           disabled={!allSelected}
           colors={colors}
         />

@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Masthead } from '../components/Masthead';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { useGame } from '../context/GameContext';
 import { fonts, useGameTheme } from '../theme';
 
 type RootStackParamList = {
@@ -11,6 +12,7 @@ type RootStackParamList = {
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 type HomeScreenProps = {
@@ -19,12 +21,27 @@ type HomeScreenProps = {
 
 const rules = [
   'Select six answers in order, then adjust as needed.',
-  'Play six rounds, with up to three turns per round.',
+  'Choose your match length and take up to three turns per round.',
   'Score for new correct positions; they stay locked for rebounds.',
 ];
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const { colors } = useGameTheme();
+  const { gameState, resetGame } = useGame();
+  const [confirmingNewGame, setConfirmingNewGame] = useState(false);
+  const hasMatch = gameState.gamePhase === 'playing';
+
+  const startNewGame = async () => {
+    if (hasMatch && !confirmingNewGame) {
+      setConfirmingNewGame(true);
+      return;
+    }
+    if (hasMatch) {
+      if (!await resetGame()) return;
+    }
+    setConfirmingNewGame(false);
+    navigation.navigate('GameSetup');
+  };
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -52,8 +69,35 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             </View>
           ))}
           <Text style={[styles.footerNote, { color: colors.muted }]}>Most points at the end wins.</Text>
+          <Pressable style={styles.settingsButton} onPress={() => navigation.navigate('Settings')} accessibilityRole="button">
+            <Text style={[styles.secondaryText, { color: colors.primary }]}>Settings  →</Text>
+          </Pressable>
         </ScrollView>
-        <PrimaryButton label="Start new game" onPress={() => navigation.navigate('GameSetup')} colors={colors} />
+        {hasMatch && !confirmingNewGame && (
+          <>
+            <Text style={[styles.resumeNote, { color: colors.muted }]}>
+              Match in progress. Resume when your teams are ready.
+            </Text>
+            <PrimaryButton label="Resume match" onPress={() => navigation.navigate('Game')} colors={colors} />
+          </>
+        )}
+        {confirmingNewGame && (
+          <Text style={[styles.resumeNote, { color: colors.text }]}>
+            Starting a new game will discard your current match.
+          </Text>
+        )}
+        {hasMatch && !confirmingNewGame ? (
+          <Pressable style={styles.secondaryButton} onPress={startNewGame} accessibilityRole="button">
+            <Text style={[styles.secondaryText, { color: colors.primary }]}>Start new game</Text>
+          </Pressable>
+        ) : (
+          <PrimaryButton label={confirmingNewGame ? 'Discard and start new game' : 'Start new game'} onPress={startNewGame} colors={colors} />
+        )}
+        {confirmingNewGame && (
+          <Pressable style={styles.secondaryButton} onPress={() => setConfirmingNewGame(false)} accessibilityRole="button">
+            <Text style={[styles.secondaryText, { color: colors.primary }]}>Cancel</Text>
+          </Pressable>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -137,5 +181,26 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyStrong,
     fontSize: 12,
     marginTop: 16,
+  },
+  resumeNote: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
+  },
+  secondaryButton: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryText: {
+    fontFamily: fonts.bodyStrong,
+    fontSize: 14,
+  },
+  settingsButton: {
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginTop: 8,
   },
 });

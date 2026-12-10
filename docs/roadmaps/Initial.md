@@ -4,7 +4,7 @@
 
 Turn the existing two-team, pass-the-phone prototype into a complete, replayable Android game ready for an initial Play Store release.
 
-The current game already has team setup, six fixed questions, alternating turns, rebounds, handoffs, scoring, and a results screen. Match settings and question selection are not yet configurable, and game state is currently held in memory.
+The current game has configurable team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, a results screen, and local in-progress match saves.
 
 ## Product direction
 
@@ -15,15 +15,15 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 ## 1. Define configurable match rules
 
-**Outcome:** A clear contract for creating and playing a match, before building settings controls.
+**Outcome:** A clear contract for creating and playing a match, before building settings controls. See [match rules](../MatchRules.md) for decisions and acceptance cases.
 
-- [ ] Define match configuration: team names, number of rounds, optional time limit, and question selection.
-- [ ] Choose supported round counts and defaults, constrained by the number of eligible questions.
-- [ ] Decide whether the time limit applies to each team turn or the whole round, and how rebounds affect it. Include an untimed option.
-- [ ] Define what happens when time expires with an incomplete answer, and how pausing, backgrounding, and returning to the app affect the timer.
-- [ ] Define how alternating starting teams, three-turn maximum, locked answers, scoring, early completion, and ties work for every supported match length.
-- [ ] Define what can be changed before a match and what remains fixed once it starts.
-- [ ] Document the chosen rules and acceptance cases before implementation.
+- [x] Define match configuration: team names, number of rounds, optional time limit, and question selection.
+- [x] Choose supported round counts and defaults, constrained by the number of eligible questions.
+- [x] Decide whether the time limit applies to each team turn or the whole round, and how rebounds affect it. Include an untimed option.
+- [x] Define what happens when time expires with an incomplete answer, and how pausing, backgrounding, and returning to the app affect the timer.
+- [x] Define how alternating starting teams, three-turn maximum, locked answers, scoring, early completion, and ties work for every supported match length.
+- [x] Define what can be changed before a match and what remains fixed once it starts.
+- [x] Document the chosen rules and acceptance cases before implementation.
 
 ## 2. Build the question foundation
 
@@ -31,13 +31,15 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 **Outcome:** Matches can draw valid, varied questions rather than relying on the same six in the same order.
 
-- [ ] Define question metadata for categories, difficulty, sources, and any facts that need periodic review.
-- [ ] Create a process for writing, fact-checking, and maintaining questions; avoid answer text that reveals the ordering.
-- [ ] Expand the question bank across suitable topics and difficulties.
-- [ ] Validate unique IDs, six distinct answers, complete ordering, and required metadata.
-- [ ] Select questions without repetition within a match, respecting chosen settings and the available bank.
-- [ ] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
-- [ ] Test selection, validation, and insufficient-content cases.
+- [x] Define question metadata for categories, difficulty, sources, and any facts that need periodic review.
+- [x] Create a process for writing, fact-checking, and maintaining questions; avoid answer text that reveals the ordering.
+- [x] Expand the question bank across suitable topics and difficulties.
+- [x] Validate unique IDs, six distinct answers, complete ordering, and required metadata.
+- [x] Select questions without repetition within a match, respecting chosen settings and the available bank.
+- [x] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
+- [x] Test selection, validation, and insufficient-content cases.
+
+The game now selects from the bank. See [question bank guidance](../Questions.md).
 
 ## 3. Make the game engine configurable
 
@@ -45,12 +47,14 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 **Outcome:** The existing game flow follows a match's selected configuration reliably.
 
-- [ ] Store match configuration and the selected questions with the match instead of relying on fixed globals.
-- [ ] Support the chosen round counts while preserving alternating starters, rebounds, scoring, early completion, and final results.
-- [ ] Implement the chosen timer behavior, including handoffs, expiry, backgrounding, and incomplete answers; untimed matches must still work.
-- [ ] Ensure turn submission and timeout cannot score or advance the same turn twice.
-- [ ] Update round, turn, and question progress to reflect the actual match.
-- [ ] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
+- [x] Store match configuration and the selected questions with the match instead of relying on fixed globals.
+- [x] Support the chosen round counts while preserving alternating starters, rebounds, scoring, early completion, and final results.
+- [x] Implement the chosen timer behavior, including handoffs, expiry, backgrounding, and incomplete answers; untimed matches must still work.
+- [x] Ensure turn submission and timeout cannot score or advance the same turn twice.
+- [x] Update round, turn, and question progress to reflect the actual match.
+- [x] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
+
+Local match restoration is implemented in phase 5; physical Android verification remains.
 
 ## 4. Create the app and match-setup experience
 
@@ -58,12 +62,13 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 **Outcome:** Players can navigate the app and create a match that reflects their choices.
 
-- [ ] Design a home screen with clear paths to create a match, resume an available match, learn the rules, and open settings.
-- [ ] Build a match-creation flow for team names, round count, time limit, and available question options.
-- [ ] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
-- [ ] Summarize match settings before play; keep the flow quick for a group passing one phone.
-- [ ] Update the handoff, gameplay, and results screens to communicate the selected rules and progress.
-- [ ] Add a rematch flow that retains appropriate settings and selects fresh questions where possible.
+- [x] Provide home paths to create a match, resume a saved match, and learn the basic rules.
+- [x] Add access to app settings when actual preferences are introduced in phase 5.
+- [x] Build a match-creation flow for team names, round count, time limit, and available question options.
+- [x] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
+- [x] Summarize match settings before play; keep the flow quick for a group passing one phone.
+- [x] Update the handoff, gameplay, and results screens to communicate the selected rules and progress.
+- [x] Add a rematch flow that retains appropriate settings and selects fresh questions where possible.
 
 ## 5. Persistence and app settings
 
@@ -71,11 +76,13 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 **Outcome:** Players can leave and return without unexpectedly losing a game or their preferences.
 
-- [ ] Save and restore an in-progress match, including its configuration, selected questions, turn phase, locked answers, and timer state.
-- [ ] Offer an explicit choice to resume or discard an interrupted match, and confirm before abandoning one.
-- [ ] Persist relevant preferences, such as sound and haptics, and provide a way to change them.
-- [ ] Define and test recovery from missing, outdated, or invalid saved data.
+- [x] Save and restore an in-progress match, including its configuration, selected questions, turn phase, locked answers, and timer state.
+- [x] Offer an explicit choice to resume or discard an interrupted match, and confirm before abandoning one.
+- [x] Persist a relevant preference and provide a way to change it: system, light, or dark appearance. Sound and haptics preferences belong with those features in phase 6.
+- [x] Define and test recovery from missing, outdated, or invalid saved data.
 - [ ] Verify app backgrounding, process termination, relaunch, and timed-match recovery on Android.
+
+Timed turns are checkpointed approximately once per second and restored paused. Unexpected termination can recover time since the last completed checkpoint, including any storage delay. Local storage errors are reported and saved data is discarded only with confirmation.
 
 ## 6. Game feel, onboarding, and accessibility
 

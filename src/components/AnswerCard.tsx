@@ -9,14 +9,15 @@ interface AnswerCardProps {
   colors: GameColors;
   isCorrect?: boolean;
   isLocked?: boolean;
+  showResults?: boolean;
 }
 
-export function AnswerCard({ answer, position, colors, isCorrect, isLocked }: AnswerCardProps) {
+export function AnswerCard({ answer, position, colors, isCorrect, isLocked, showResults }: AnswerCardProps) {
   return (
     <View style={styles.content}>
       <Text style={[styles.position, { color: colors.muted }]}>{String(position + 1).padStart(2, '0')}</Text>
       <Text style={[styles.answerText, { color: answer ? colors.text : colors.muted }]}>
-        {answer ? answer.text : 'Choose an answer'}
+        {answer ? answer.text : showResults ? 'Not placed' : 'Choose an answer'}
       </Text>
       {(isCorrect !== undefined || isLocked) && (
         <Text style={[styles.result, { color: isCorrect || isLocked ? colors.success : colors.error }]}>

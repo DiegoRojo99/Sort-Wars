@@ -1,26 +1,31 @@
 # 🧠 Sort Wars
 
 **Sort Wars** is a fast-paced, team-based trivia-inspired game built with **React Native**.  
-Two teams compete over **six rounds**, sorting six answers per round and earning points for **new correct positions**.
+Two teams compete over **2 to 12 rounds**, sorting six answers per round and earning points for **new correct positions**.
 
 ---
 
 ## 🎮 Gameplay
 
-- Each round has one question and up to three turns. Starting teams alternate:
-  **A → B → A**, **B → A → B**, repeated for six rounds.
+- Choose 2, 4, 6, 8, 10, or 12 rounds and an untimed, 30-, 60-, or 90-second limit per turn. The default is six rounds, untimed.
+- Each match draws different questions from the mixed bank. Each round has one question and up to three turns. Starting teams alternate:
+  **A → B → A**, **B → A → B**, repeated for the selected number of rounds.
 - Between turns, the next team is shown before play resumes. Pass the phone when the team changes, then continue when ready.
 - Select answers in order to fill the open positions. You can remove a selection or use the arrows to reorder selected answers before submitting.
 - Each newly correct position earns one point. Correct answers stay visible and locked in place for the next team's rebound.
 - On a rebound, select the remaining answers again; the arrows swap selected answers across locked positions. The round ends when all six positions are found or after the third turn.
-- The team with the highest score after all six rounds wins; equal scores are a tie.
+- The team with the highest score after the final round wins; equal scores are a tie.
+- Timed turns pause when the app is backgrounded or the players return home. Resume explicitly to continue; on timeout, only placed answers are scored.
+- In-progress matches are saved locally and can be resumed or discarded from home after reopening the app.
+- Choose system, light, or dark appearance in Settings; the choice is saved on the device.
+- Play again from the results to keep the same teams and settings with fresh questions where possible.
 
 ---
 
 ## ✨ Features
 
 - 🔢 Sort six answers per question  
-- 🔁 Six rounds with alternating starting teams and rebounds
+- 🔁 Configurable rounds with alternating starting teams and rebounds
 - 🧮 Points only for newly correct guesses  
 - 👥 Two-team gameplay  
 - ⚡ Smooth transitions and animations  
@@ -95,17 +100,20 @@ npm start
    - Or press `i` for iOS simulator
 
 Run the gameplay-rule tests with `npm test`.
+See [question bank guidance](docs/Questions.md) for question sources, review, and selection.
+
+Matches and appearance are stored locally, without an account. Timed turns are checkpointed while running and saved paused; after an unexpected termination, the latest completed checkpoint is restored, so up to roughly one second of active time (plus any storage delay) can be recovered. An unreadable or unsupported save is not silently discarded: retry or explicitly discard it. If storage fails, the app reports the error and lets you retry.
 
 ---
 
 ## 🎯 How to Play
 
-1. **Setup**: Enter names for Team A and Team B
+1. **Setup**: Enter team names and choose the number of rounds and time limit.
 2. **Each round**: Select six answers in order, then adjust their order if needed.
 3. **Rebounds**: The other team selects the unsolved answers for the open positions; if needed, the starting team gets a final turn.
 4. **Scoring**: Earn one point for each newly correct position.
 5. **Next round**: When all positions are found or three turns have been played, the other team starts the next question.
-6. **Winner**: After six rounds, the team with the highest score wins; equal scores are a tie.
+6. **Winner**: After the selected number of rounds, the team with the highest score wins; equal scores are a tie.
 
 ---
 

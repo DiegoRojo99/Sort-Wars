@@ -14,12 +14,15 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { GameSetupScreen } from './src/screens/GameSetupScreen';
 import { GameScreen } from './src/screens/GameScreen';
 import { ResultsScreen } from './src/screens/ResultsScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
+import { ThemeProvider, useGameTheme } from './src/theme';
 
 type RootStackParamList = {
   Home: undefined;
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -46,6 +49,15 @@ export default function App() {
   }
 
   return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
+function AppContent() {
+  const { isDark } = useGameTheme();
+  return (
     <GameProvider>
       <NavigationContainer>
         <Stack.Navigator
@@ -58,9 +70,10 @@ export default function App() {
           <Stack.Screen name="GameSetup" component={GameSetupScreen} />
           <Stack.Screen name="Game" component={GameScreen} />
           <Stack.Screen name="Results" component={ResultsScreen} />
+          <Stack.Screen name="Settings" component={SettingsScreen} />
         </Stack.Navigator>
       </NavigationContainer>
-      <StatusBar style="auto" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
     </GameProvider>
   );
 }

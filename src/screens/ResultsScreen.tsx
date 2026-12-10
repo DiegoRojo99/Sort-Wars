@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -6,6 +6,7 @@ import { useGame } from '../context/GameContext';
 import { Masthead } from '../components/Masthead';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { RoundSummary } from '../components/RoundSummary';
+import { formatTimeLimit } from '../utils/gameRules';
 import { fonts, useGameTheme } from '../theme';
 
 type RootStackParamList = {
@@ -13,6 +14,7 @@ type RootStackParamList = {
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 type ResultsScreenProps = {
@@ -20,8 +22,15 @@ type ResultsScreenProps = {
 };
 
 export function ResultsScreen({ navigation }: ResultsScreenProps) {
-  const { gameState, resetGame } = useGame();
+  const { gameState, startGame, resetGame } = useGame();
   const { colors } = useGameTheme();
+  const [startingRematch, setStartingRematch] = useState(false);
+
+  useEffect(() => {
+    if (startingRematch && gameState.gamePhase === 'playing') {
+      navigation.replace('Game');
+    }
+  }, [gameState.gamePhase, navigation, startingRematch]);
 
   if (gameState.teams.length === 0) {
     return null;
@@ -33,9 +42,13 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const isTie = gameState.teams.every(team => team.score === winner.score);
   const questionIds = [...new Set(gameState.rounds.map(round => round.questionId))];
 
-  const handleHome = () => {
-    resetGame();
-    navigation.popTo('Home');
+  const handleHome = async () => {
+    if (await resetGame()) navigation.popTo('Home');
+  };
+
+  const handleRematch = () => {
+    startGame(gameState.teams[0].name, gameState.teams[1].name, gameState.config);
+    setStartingRematch(true);
   };
 
   return (
@@ -49,6 +62,9 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
           </Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
             {isTie ? 'Evenly matched to the end.' : 'The final scores are in.'}
+          </Text>
+          <Text style={[styles.matchRules, { color: colors.muted }]}>
+            {gameState.config.roundCount} rounds / {formatTimeLimit(gameState.config.timeLimit)} / Mixed questions
           </Text>
 
           <View style={styles.scoreboard}>
@@ -95,7 +111,7 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
           })}
         </ScrollView>
 
-        <PrimaryButton label="Play again" onPress={handleHome} colors={colors} />
+        <PrimaryButton label="Play again" onPress={handleRematch} colors={colors} disabled={startingRematch} />
         <Pressable style={styles.homeButton} onPress={handleHome} accessibilityRole="button">
           <Text style={[styles.homeText, { color: colors.primary }]}>Back to home</Text>
         </Pressable>
@@ -140,6 +156,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     marginTop: 5,
+  },
+  matchRules: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
   },
   scoreboard: {
     flexDirection: 'row',
