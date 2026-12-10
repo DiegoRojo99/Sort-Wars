@@ -1,6 +1,6 @@
 # Match rules
 
-This document defines the rules for configurable matches. The engine supports these settings, but match-creation controls and restoration after the app is terminated are still planned; see the [initial roadmap](roadmaps/Initial.md).
+This document defines the rules for configurable matches. Players can choose these settings before starting; restoration after the app is terminated is still planned. See the [initial roadmap](roadmaps/Initial.md).
 
 ## Match creation
 
@@ -10,6 +10,8 @@ This document defines the rules for configurable matches. The engine supports th
 - Questions are drawn randomly from a mixed question bank, with no question repeated within a match. When the previous match's questions are available, prefer other questions and reuse only as many as necessary.
 - Only round counts for which enough eligible questions are available can be started. The app must explain unavailable choices rather than silently changing the settings or repeating questions.
 - Team names, round count, time limit, and selected questions remain fixed after the match starts. App preferences such as sound are separate from match rules.
+- From the results screen, play again starts a new match with the same teams and settings. The previous match's questions are avoided where enough alternatives exist.
+- Returning home keeps an in-progress match available while the app remains open. Starting another match requires confirmation; terminating the app currently loses the match.
 
 ## Turns and scoring
 
@@ -25,7 +27,7 @@ This document defines the rules for configurable matches. The engine supports th
 ## Timed turns
 
 - A timed turn gets the full configured limit, including each rebound. The clock starts when the answer board is presented, not during the handoff or results screens.
-- Players can manually pause and resume. Backgrounding the app pauses the clock; returning requires the players to resume explicitly.
+- Players can manually pause and resume. Backgrounding the app or leaving the match screen pauses the clock; returning requires the players to resume explicitly.
 - When a turn is paused or restored, the remaining time and current selections must be preserved. Time spent paused or backgrounded does not count against the turn.
 - When time expires, the turn ends automatically. Score the answers already placed in their current positions; empty positions score nothing and are not randomly filled. Previously locked positions remain locked and do not score again.
 - After an incomplete timed turn, any newly correct positions lock normally and the next team can rebound if the round is not complete.

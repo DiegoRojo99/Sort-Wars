@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { useGame } from '../context/GameContext';
-import { isRoundComplete } from '../utils/gameRules';
+import { formatTimeLimit, isRoundComplete } from '../utils/gameRules';
 import { remainingTime } from '../utils/gameEngine';
 import type { GameAction } from '../utils/gameEngine';
 import { SortBoard } from '../components/SortBoard';
@@ -28,6 +29,15 @@ export function GameScreen({ navigation }: GameScreenProps) {
   const { gameState, dispatch } = useGame();
   const { colors } = useGameTheme();
   const turn = gameState.turn;
+
+  useFocusEffect(useCallback(() => {
+    const turnId = turn?.id;
+    return () => {
+      if (turnId) {
+        dispatch({ type: 'pause', turnId, now: performance.now() });
+      }
+    };
+  }, [dispatch, turn?.id]));
 
   useEffect(() => {
     if (gameState.gamePhase === 'finished') {
@@ -73,7 +83,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
     return (
       <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <Masthead label="THE MATCH" colors={colors} />
+          <Masthead label="HOME" colors={colors} onAction={() => navigation.popTo('Home')} />
           <ScrollView style={styles.handoffScroll} contentContainerStyle={styles.handoffContent}>
             <Text style={[styles.handoffEyebrow, { color: colors.primary }]}>
               {changingTeams ? 'CHANGE OF POSSESSION' : 'NEXT TURN'}
@@ -91,7 +101,8 @@ export function GameScreen({ navigation }: GameScreenProps) {
               <Text style={[styles.handoffTeamName, { color: colors.text }]}>{currentTeam.name}</Text>
             </View>
             <Text style={[styles.handoffHint, { color: colors.muted }]}>
-              Continue when your team is ready.
+              ROUND {gameState.currentQuestionIndex + 1} / {gameState.config.roundCount}  ·  {formatTimeLimit(gameState.config.timeLimit)}
+              {'\n'}Continue when your team is ready.
             </Text>
           </ScrollView>
           <PrimaryButton label="Ready to play" onPress={() => dispatch({ type: 'ready', turnId: turn.id, now: performance.now(), isActive: AppState.currentState === 'active' })} colors={colors} />
@@ -104,7 +115,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
     return (
       <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <Masthead label="THE MATCH" colors={colors} />
+          <Masthead label="HOME" colors={colors} onAction={() => navigation.popTo('Home')} />
           <View style={styles.handoffContent}>
             <Text style={[styles.handoffEyebrow, { color: colors.primary }]}>TURN PAUSED</Text>
             <Text style={[styles.handoffTitle, { color: colors.text }]}>Take your time.</Text>
@@ -121,7 +132,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <View style={styles.container}>
-        <Masthead label="THE MATCH" colors={colors} />
+        <Masthead label="HOME" colors={colors} onAction={() => navigation.popTo('Home')} />
 
         <View style={styles.scoreboard}>
           {gameState.teams.map((team, index) => (
@@ -143,7 +154,9 @@ export function GameScreen({ navigation }: GameScreenProps) {
             <Text style={[styles.turnNumber, { color: colors.muted }]}>TURN {turnNumber} / 3</Text>
           </View>
           <Text style={[styles.questionText, { color: colors.text }]}>{currentQuestion.text}</Text>
-          <Text style={[styles.currentTeam, { color: colors.muted }]}>{currentTeam.name}’s turn</Text>
+          <Text style={[styles.currentTeam, { color: colors.muted }]}>
+            {currentTeam.name}’s turn  ·  {formatTimeLimit(gameState.config.timeLimit)}
+          </Text>
         </View>
 
         {!showResults && turn.remainingMs !== null && (

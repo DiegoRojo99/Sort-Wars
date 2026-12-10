@@ -1,4 +1,8 @@
-import type { Answer, AnswerSlot, Round } from '../types/game';
+import type { Answer, AnswerSlot, Round, TimeLimit } from '../types/game';
+
+export function formatTimeLimit(timeLimit: TimeLimit): string {
+  return timeLimit === null ? 'Untimed' : `${timeLimit}s per turn`;
+}
 
 export function getTeamIndexForTurn(roundNumber: number, turnNumber: number): number {
   return (roundNumber + turnNumber) % 2;

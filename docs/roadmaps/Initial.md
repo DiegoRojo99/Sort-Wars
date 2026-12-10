@@ -4,7 +4,7 @@
 
 Turn the existing two-team, pass-the-phone prototype into a complete, replayable Android game ready for an initial Play Store release.
 
-The current game has team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, and a results screen. The engine supports configurable matches, but setup controls are not yet exposed and game state is currently held in memory.
+The current game has configurable team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, and a results screen. Game state is currently held in memory.
 
 ## Product direction
 
@@ -54,7 +54,7 @@ The game now selects from the bank. See [question bank guidance](../Questions.md
 - [x] Update round, turn, and question progress to reflect the actual match.
 - [x] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
 
-The current setup still starts a six-round, untimed match. Settings controls are phase 4; restoring a match after process termination is phase 5.
+Restoring a match after process termination is phase 5.
 
 ## 4. Create the app and match-setup experience
 
@@ -62,12 +62,13 @@ The current setup still starts a six-round, untimed match. Settings controls are
 
 **Outcome:** Players can navigate the app and create a match that reflects their choices.
 
-- [ ] Design a home screen with clear paths to create a match, resume an available match, learn the rules, and open settings.
-- [ ] Build a match-creation flow for team names, round count, time limit, and available question options.
-- [ ] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
-- [ ] Summarize match settings before play; keep the flow quick for a group passing one phone.
-- [ ] Update the handoff, gameplay, and results screens to communicate the selected rules and progress.
-- [ ] Add a rematch flow that retains appropriate settings and selects fresh questions where possible.
+- [x] Provide home paths to create a match, resume an in-memory match, and learn the basic rules.
+- [ ] Add access to app settings when actual preferences are introduced in phase 5.
+- [x] Build a match-creation flow for team names, round count, time limit, and available question options.
+- [x] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
+- [x] Summarize match settings before play; keep the flow quick for a group passing one phone.
+- [x] Update the handoff, gameplay, and results screens to communicate the selected rules and progress.
+- [x] Add a rematch flow that retains appropriate settings and selects fresh questions where possible.
 
 ## 5. Persistence and app settings
 

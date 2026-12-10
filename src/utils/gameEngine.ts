@@ -1,9 +1,11 @@
-import type { Answer, AnswerSlot, GameState, MatchConfig, Question, TurnState } from '../types/game';
+import type { Answer, AnswerSlot, GameState, MatchConfig, Question, RoundCount, TimeLimit, TurnState } from '../types/game';
 import { getTeamIndexForTurn, isRoundComplete, moveSelectedAnswer, removeAnswer, selectAnswer } from './gameRules.ts';
 import { shuffled, validateQuestionBank } from './questionSelection.ts';
 import { calculatePoints } from './scoring.ts';
 
 export const defaultMatchConfig: MatchConfig = { roundCount: 6, timeLimit: null };
+export const roundCounts: readonly RoundCount[] = [2, 4, 6, 8, 10, 12];
+export const timeLimits: readonly TimeLimit[] = [null, 30, 60, 90];
 
 export const initialGameState: GameState = {
   matchId: '',
@@ -53,8 +55,7 @@ export function createMatch(matchId: string, teamNames: [string, string], config
   if (names.some(name => !name || name.length > 20)) {
     throw new Error('Team names must contain 1 to 20 characters');
   }
-  if (![2, 4, 6, 8, 10, 12].includes(config.roundCount) ||
-      (config.timeLimit !== null && ![30, 60, 90].includes(config.timeLimit))) {
+  if (!roundCounts.includes(config.roundCount) || !timeLimits.includes(config.timeLimit)) {
     throw new Error('Invalid match configuration');
   }
   validateQuestionBank(questions);
