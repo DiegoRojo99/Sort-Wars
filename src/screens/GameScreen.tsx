@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
 import { mockQuestions } from '../utils/questions';
-import { isAllCorrect } from '../utils/scoring';
+import { isRoundComplete } from '../utils/gameRules';
 import { SortBoard } from '../components/SortBoard';
 import { TeamScore } from '../components/TeamScore';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -44,7 +44,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
   const lastRound = previousRounds[previousRounds.length - 1];
   const correctPositions = lastRound?.correctPositions ?? [];
   const turn = showResults ? previousRounds.length : previousRounds.length + 1;
-  const roundFinished = lastRound && (isAllCorrect(lastRound.attempts[0]) || previousRounds.length >= 3);
+  const roundFinished = isRoundComplete(previousRounds, currentQuestion.answers.length);
 
   const handleSubmit = (answers: Answer[]) => {
     submitAnswer(answers);
@@ -85,7 +85,13 @@ export function GameScreen({ navigation }: GameScreenProps) {
         </View>
 
         {!showResults ? (
-          <SortBoard answers={currentQuestion.answers} colors={colors} onSubmit={handleSubmit} />
+          <SortBoard
+            answers={lastRound ? lastRound.attempts[0] : currentQuestion.answers}
+            colors={colors}
+            onSubmit={handleSubmit}
+            isRebound={!!lastRound}
+            lockedPositions={correctPositions}
+          />
         ) : (
           <View style={styles.resultsContainer}>
             <SortBoard answers={lastRound.attempts[0]} colors={colors} showResults />

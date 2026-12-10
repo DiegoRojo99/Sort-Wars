@@ -1,4 +1,4 @@
-import { Question } from '../types/game';
+import type { Question } from '../types/game';
 
 /**
  * Mock questions data for the game
@@ -39,6 +39,42 @@ export const mockQuestions: Question[] = [
       { id: 'c4', text: 'Canada', correctPosition: 3 },
       { id: 'c5', text: 'Japan', correctPosition: 4 },
       { id: 'c6', text: 'United States', correctPosition: 5 },
+    ]
+  },
+  {
+    id: '4',
+    text: 'Sort these units of length from shortest to longest',
+    answers: [
+      { id: 'd1', text: 'Millimeter', correctPosition: 0 },
+      { id: 'd2', text: 'Centimeter', correctPosition: 1 },
+      { id: 'd3', text: 'Meter', correctPosition: 2 },
+      { id: 'd4', text: 'Kilometer', correctPosition: 3 },
+      { id: 'd5', text: 'Megameter', correctPosition: 4 },
+      { id: 'd6', text: 'Gigameter', correctPosition: 5 },
+    ]
+  },
+  {
+    id: '5',
+    text: 'Sort these countries by area (smallest to largest)',
+    answers: [
+      { id: 'e1', text: 'Japan', correctPosition: 0 },
+      { id: 'e2', text: 'France', correctPosition: 1 },
+      { id: 'e3', text: 'India', correctPosition: 2 },
+      { id: 'e4', text: 'Australia', correctPosition: 3 },
+      { id: 'e5', text: 'Brazil', correctPosition: 4 },
+      { id: 'e6', text: 'Canada', correctPosition: 5 },
+    ]
+  },
+  {
+    id: '6',
+    text: 'Sort these colors by wavelength (shortest to longest)',
+    answers: [
+      { id: 'f1', text: 'Violet', correctPosition: 0 },
+      { id: 'f2', text: 'Blue', correctPosition: 1 },
+      { id: 'f3', text: 'Green', correctPosition: 2 },
+      { id: 'f4', text: 'Yellow', correctPosition: 3 },
+      { id: 'f5', text: 'Orange', correctPosition: 4 },
+      { id: 'f6', text: 'Red', correctPosition: 5 },
     ]
   },
 ];

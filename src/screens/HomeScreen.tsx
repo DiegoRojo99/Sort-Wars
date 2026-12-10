@@ -19,8 +19,8 @@ type HomeScreenProps = {
 
 const rules = [
   'Sort six answers into the correct order.',
-  'Teams alternate over up to three turns per question.',
-  'Score points for each newly correct position.',
+  'Play six rounds, with up to three turns per round.',
+  'Score for new correct positions; they stay locked for rebounds.',
 ];
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
