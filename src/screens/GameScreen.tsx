@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
@@ -27,6 +27,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
   const { gameState, submitAnswer, nextTurnOrRound } = useGame();
   const { colors } = useGameTheme();
   const [showResults, setShowResults] = useState(false);
+  const [previousTeamIndex, setPreviousTeamIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (gameState.gamePhase === 'finished') {
@@ -53,8 +54,42 @@ export function GameScreen({ navigation }: GameScreenProps) {
 
   const handleNext = () => {
     setShowResults(false);
+    setPreviousTeamIndex(gameState.currentTeamIndex);
     nextTurnOrRound();
   };
+
+  if (previousTeamIndex !== null) {
+    const changingTeams = previousTeamIndex !== gameState.currentTeamIndex;
+
+    return (
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+        <View style={styles.container}>
+          <Masthead label="THE MATCH" colors={colors} />
+          <ScrollView style={styles.handoffScroll} contentContainerStyle={styles.handoffContent}>
+            <Text style={[styles.handoffEyebrow, { color: colors.primary }]}>
+              {changingTeams ? 'CHANGE OF POSSESSION' : 'NEXT TURN'}
+            </Text>
+            <Text style={[styles.handoffTitle, { color: colors.text }]}>
+              {changingTeams ? 'Pass the phone.' : 'Keep the phone.'}
+            </Text>
+            <Text style={[styles.handoffDescription, { color: colors.muted }]}>
+              {changingTeams ? 'Hand the phone to the next team.' : 'Your team starts the next question.'}
+            </Text>
+            <View style={[styles.handoffTeam, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.handoffTeamLabel, { color: colors.muted }]}>
+                UP NEXT / TEAM {String(gameState.currentTeamIndex + 1).padStart(2, '0')}
+              </Text>
+              <Text style={[styles.handoffTeamName, { color: colors.text }]}>{currentTeam.name}</Text>
+            </View>
+            <Text style={[styles.handoffHint, { color: colors.muted }]}>
+              Continue when your team is ready.
+            </Text>
+          </ScrollView>
+          <PrimaryButton label="Ready to play" onPress={() => setPreviousTeamIndex(null)} colors={colors} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -127,6 +162,53 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
+  },
+  handoffScroll: {
+    flex: 1,
+  },
+  handoffContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: 24,
+  },
+  handoffEyebrow: {
+    fontFamily: fonts.monoBold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    marginBottom: 14,
+  },
+  handoffTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 31,
+    lineHeight: 39,
+    letterSpacing: -1,
+  },
+  handoffDescription: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 23,
+    marginTop: 10,
+  },
+  handoffTeam: {
+    borderWidth: 1,
+    marginTop: 28,
+    padding: 18,
+  },
+  handoffTeamLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 11,
+  },
+  handoffTeamName: {
+    fontFamily: fonts.heading,
+    fontSize: 24,
+    lineHeight: 32,
+    marginTop: 8,
+  },
+  handoffHint: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 18,
   },
   scoreboard: {
     flexDirection: 'row',
