@@ -15,15 +15,15 @@ The current game already has team setup, six fixed questions, alternating turns,
 
 ## 1. Define configurable match rules
 
-**Outcome:** A clear contract for creating and playing a match, before building settings controls.
+**Outcome:** A clear contract for creating and playing a match, before building settings controls. See [match rules](../MatchRules.md) for decisions and acceptance cases.
 
-- [ ] Define match configuration: team names, number of rounds, optional time limit, and question selection.
-- [ ] Choose supported round counts and defaults, constrained by the number of eligible questions.
-- [ ] Decide whether the time limit applies to each team turn or the whole round, and how rebounds affect it. Include an untimed option.
-- [ ] Define what happens when time expires with an incomplete answer, and how pausing, backgrounding, and returning to the app affect the timer.
-- [ ] Define how alternating starting teams, three-turn maximum, locked answers, scoring, early completion, and ties work for every supported match length.
-- [ ] Define what can be changed before a match and what remains fixed once it starts.
-- [ ] Document the chosen rules and acceptance cases before implementation.
+- [x] Define match configuration: team names, number of rounds, optional time limit, and question selection.
+- [x] Choose supported round counts and defaults, constrained by the number of eligible questions.
+- [x] Decide whether the time limit applies to each team turn or the whole round, and how rebounds affect it. Include an untimed option.
+- [x] Define what happens when time expires with an incomplete answer, and how pausing, backgrounding, and returning to the app affect the timer.
+- [x] Define how alternating starting teams, three-turn maximum, locked answers, scoring, early completion, and ties work for every supported match length.
+- [x] Define what can be changed before a match and what remains fixed once it starts.
+- [x] Document the chosen rules and acceptance cases before implementation.
 
 ## 2. Build the question foundation
 
