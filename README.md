@@ -65,9 +65,9 @@ Two teams battle to put **six answers** in the correct order, earning points for
 
 ### Prerequisites
 
-- Node.js (v16 or later)
+- Node.js (^22.13.0, ^24.3.0, ^26.0.0, or >=27.0.0)
 - npm or yarn
-- Expo CLI (optional, but recommended)
+- Expo Go for SDK 58, if running on a physical device
 
 ### Installation
 
