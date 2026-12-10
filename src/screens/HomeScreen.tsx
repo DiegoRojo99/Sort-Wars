@@ -12,6 +12,7 @@ type RootStackParamList = {
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 type HomeScreenProps = {
@@ -30,13 +31,13 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [confirmingNewGame, setConfirmingNewGame] = useState(false);
   const hasMatch = gameState.gamePhase === 'playing';
 
-  const startNewGame = () => {
+  const startNewGame = async () => {
     if (hasMatch && !confirmingNewGame) {
       setConfirmingNewGame(true);
       return;
     }
     if (hasMatch) {
-      resetGame();
+      if (!await resetGame()) return;
     }
     setConfirmingNewGame(false);
     navigation.navigate('GameSetup');
@@ -68,11 +69,14 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             </View>
           ))}
           <Text style={[styles.footerNote, { color: colors.muted }]}>Most points at the end wins.</Text>
+          <Pressable style={styles.settingsButton} onPress={() => navigation.navigate('Settings')} accessibilityRole="button">
+            <Text style={[styles.secondaryText, { color: colors.primary }]}>Settings  →</Text>
+          </Pressable>
         </ScrollView>
         {hasMatch && !confirmingNewGame && (
           <>
             <Text style={[styles.resumeNote, { color: colors.muted }]}>
-              Match in progress. Available while the app stays open.
+              Match in progress. Resume when your teams are ready.
             </Text>
             <PrimaryButton label="Resume match" onPress={() => navigation.navigate('Game')} colors={colors} />
           </>
@@ -192,5 +196,11 @@ const styles = StyleSheet.create({
   secondaryText: {
     fontFamily: fonts.bodyStrong,
     fontSize: 14,
+  },
+  settingsButton: {
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginTop: 8,
   },
 });

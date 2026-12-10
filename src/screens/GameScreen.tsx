@@ -19,6 +19,7 @@ type RootStackParamList = {
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 type GameScreenProps = {

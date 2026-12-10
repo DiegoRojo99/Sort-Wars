@@ -4,7 +4,7 @@
 
 Turn the existing two-team, pass-the-phone prototype into a complete, replayable Android game ready for an initial Play Store release.
 
-The current game has configurable team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, and a results screen. Game state is currently held in memory.
+The current game has configurable team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, a results screen, and local in-progress match saves.
 
 ## Product direction
 
@@ -54,7 +54,7 @@ The game now selects from the bank. See [question bank guidance](../Questions.md
 - [x] Update round, turn, and question progress to reflect the actual match.
 - [x] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
 
-Restoring a match after process termination is phase 5.
+Local match restoration is implemented in phase 5; physical Android verification remains.
 
 ## 4. Create the app and match-setup experience
 
@@ -62,8 +62,8 @@ Restoring a match after process termination is phase 5.
 
 **Outcome:** Players can navigate the app and create a match that reflects their choices.
 
-- [x] Provide home paths to create a match, resume an in-memory match, and learn the basic rules.
-- [ ] Add access to app settings when actual preferences are introduced in phase 5.
+- [x] Provide home paths to create a match, resume a saved match, and learn the basic rules.
+- [x] Add access to app settings when actual preferences are introduced in phase 5.
 - [x] Build a match-creation flow for team names, round count, time limit, and available question options.
 - [x] Show understandable defaults, validate choices, and explain unavailable combinations before starting.
 - [x] Summarize match settings before play; keep the flow quick for a group passing one phone.
@@ -76,11 +76,13 @@ Restoring a match after process termination is phase 5.
 
 **Outcome:** Players can leave and return without unexpectedly losing a game or their preferences.
 
-- [ ] Save and restore an in-progress match, including its configuration, selected questions, turn phase, locked answers, and timer state.
-- [ ] Offer an explicit choice to resume or discard an interrupted match, and confirm before abandoning one.
-- [ ] Persist relevant preferences, such as sound and haptics, and provide a way to change them.
-- [ ] Define and test recovery from missing, outdated, or invalid saved data.
+- [x] Save and restore an in-progress match, including its configuration, selected questions, turn phase, locked answers, and timer state.
+- [x] Offer an explicit choice to resume or discard an interrupted match, and confirm before abandoning one.
+- [x] Persist a relevant preference and provide a way to change it: system, light, or dark appearance. Sound and haptics preferences belong with those features in phase 6.
+- [x] Define and test recovery from missing, outdated, or invalid saved data.
 - [ ] Verify app backgrounding, process termination, relaunch, and timed-match recovery on Android.
+
+Timed turns are checkpointed approximately once per second and restored paused. Unexpected termination can recover time since the last completed checkpoint, including any storage delay. Local storage errors are reported and saved data is discarded only with confirmation.
 
 ## 6. Game feel, onboarding, and accessibility
 

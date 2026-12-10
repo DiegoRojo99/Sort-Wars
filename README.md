@@ -16,7 +16,8 @@ Two teams compete over **2 to 12 rounds**, sorting six answers per round and ear
 - On a rebound, select the remaining answers again; the arrows swap selected answers across locked positions. The round ends when all six positions are found or after the third turn.
 - The team with the highest score after the final round wins; equal scores are a tie.
 - Timed turns pause when the app is backgrounded or the players return home. Resume explicitly to continue; on timeout, only placed answers are scored.
-- An in-progress match can be resumed from home while the app remains open. It is not yet saved across app termination.
+- In-progress matches are saved locally and can be resumed or discarded from home after reopening the app.
+- Choose system, light, or dark appearance in Settings; the choice is saved on the device.
 - Play again from the results to keep the same teams and settings with fresh questions where possible.
 
 ---
@@ -100,6 +101,8 @@ npm start
 
 Run the gameplay-rule tests with `npm test`.
 See [question bank guidance](docs/Questions.md) for question sources, review, and selection.
+
+Matches and appearance are stored locally, without an account. Timed turns are checkpointed while running and saved paused; after an unexpected termination, the latest completed checkpoint is restored, so up to roughly one second of active time (plus any storage delay) can be recovered. An unreadable or unsupported save is not silently discarded: retry or explicitly discard it. If storage fails, the app reports the error and lets you retry.
 
 ---
 

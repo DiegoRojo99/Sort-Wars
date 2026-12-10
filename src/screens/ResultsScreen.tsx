@@ -14,6 +14,7 @@ type RootStackParamList = {
   GameSetup: undefined;
   Game: undefined;
   Results: undefined;
+  Settings: undefined;
 };
 
 type ResultsScreenProps = {
@@ -41,9 +42,8 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const isTie = gameState.teams.every(team => team.score === winner.score);
   const questionIds = [...new Set(gameState.rounds.map(round => round.questionId))];
 
-  const handleHome = () => {
-    resetGame();
-    navigation.popTo('Home');
+  const handleHome = async () => {
+    if (await resetGame()) navigation.popTo('Home');
   };
 
   const handleRematch = () => {
