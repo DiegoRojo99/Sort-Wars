@@ -9,8 +9,9 @@ Two teams compete over **six rounds**, sorting six answers per round and earning
 
 - Each round has one question and up to three turns. Starting teams alternate:
   **A → B → A**, **B → A → B**, repeated for six rounds.
+- Select answers in order to fill the open positions. You can remove a selection or use the arrows to reorder selected answers before submitting.
 - Each newly correct position earns one point. Correct answers stay visible and locked in place for the next team's rebound.
-- On a rebound, the arrows swap an answer with the next unlocked position. The round ends when all six positions are found or after the third turn.
+- On a rebound, select the remaining answers again; the arrows swap selected answers across locked positions. The round ends when all six positions are found or after the third turn.
 - The team with the highest score after all six rounds wins; equal scores are a tie.
 
 ---
@@ -99,8 +100,8 @@ Run the gameplay-rule tests with `npm test`.
 ## 🎯 How to Play
 
 1. **Setup**: Enter names for Team A and Team B
-2. **Each round**: The starting team sorts six answers.
-3. **Rebounds**: The other team rearranges the unsolved answers; if needed, the starting team gets a final turn.
+2. **Each round**: Select six answers in order, then adjust their order if needed.
+3. **Rebounds**: The other team selects the unsolved answers for the open positions; if needed, the starting team gets a final turn.
 4. **Scoring**: Earn one point for each newly correct position.
 5. **Next round**: When all positions are found or three turns have been played, the other team starts the next question.
 6. **Winner**: After six rounds, the team with the highest score wins; equal scores are a tie.

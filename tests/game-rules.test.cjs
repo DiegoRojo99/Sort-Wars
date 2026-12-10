@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getTeamIndexForTurn, isRoundComplete, findNextMovableIndex } = require('../src/utils/gameRules.ts');
+const {
+  getTeamIndexForTurn, isRoundComplete, findNextMovableIndex,
+  createAnswerSlots, selectAnswer, removeAnswer, getSelectedMoveTarget, moveSelectedAnswer,
+} = require('../src/utils/gameRules.ts');
 const { calculatePoints } = require('../src/utils/scoring.ts');
 const { mockQuestions } = require('../src/utils/questions.ts');
 
@@ -31,6 +34,42 @@ test('rebound moves skip locked positions and cannot move locked answers', () =>
   assert.equal(findNextMovableIndex(1, -1, 6, locked), null);
   assert.equal(findNextMovableIndex(5, 1, 6, locked), null);
   assert.equal(findNextMovableIndex(3, 1, 6, [0, 1, 2, 4, 5]), null);
+});
+
+test('selections fill open positions in order while preserving locked answers', () => {
+  const answers = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+  const locked = [1, 4];
+  let slots = createAnswerSlots(answers, locked);
+  for (const index of [5, 0, 3, 2]) {
+    slots = selectAnswer(slots, answers[index]);
+  }
+  assert.deepEqual(slots.map(answer => answer?.id), ['f', 'b', 'a', 'd', 'e', 'c']);
+  assert.deepEqual(selectAnswer(slots, answers[5]), slots);
+});
+
+test('removing a selection compacts open positions without moving locked answers', () => {
+  const answers = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+  const locked = [1, 4];
+  let slots = createAnswerSlots(answers, locked);
+  for (const index of [5, 0, 3, 2]) {
+    slots = selectAnswer(slots, answers[index]);
+  }
+  slots = removeAnswer(slots, 2, locked);
+  assert.deepEqual(slots.map(answer => answer?.id ?? null), ['f', 'b', 'd', 'c', 'e', null]);
+  assert.deepEqual(removeAnswer(slots, 1, locked), slots);
+  assert.deepEqual(selectAnswer(slots, answers[0]).map(answer => answer?.id), ['f', 'b', 'd', 'c', 'e', 'a']);
+});
+
+test('selected answers reorder across locked positions but not into empty slots', () => {
+  const answers = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+  const locked = [1, 4];
+  let slots = createAnswerSlots(answers, locked);
+  slots = selectAnswer(slots, answers[5]);
+  assert.equal(getSelectedMoveTarget(slots, 0, 1, locked), null);
+  slots = selectAnswer(slots, answers[0]);
+  slots = moveSelectedAnswer(slots, 0, 1, locked);
+  assert.deepEqual(slots.map(answer => answer?.id ?? null), ['a', 'b', 'f', null, 'e', null]);
+  assert.deepEqual(moveSelectedAnswer(slots, 1, 1, locked), slots);
 });
 
 test('previously discovered positions do not score again on a rebound', () => {

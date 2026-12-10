@@ -18,7 +18,7 @@ type HomeScreenProps = {
 };
 
 const rules = [
-  'Sort six answers into the correct order.',
+  'Select six answers in order, then adjust as needed.',
   'Play six rounds, with up to three turns per round.',
   'Score for new correct positions; they stay locked for rebounds.',
 ];

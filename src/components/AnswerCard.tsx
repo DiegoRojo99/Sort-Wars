@@ -4,7 +4,7 @@ import { Answer } from '../types/game';
 import { fonts, GameColors } from '../theme';
 
 interface AnswerCardProps {
-  answer: Answer;
+  answer: Answer | null;
   position: number;
   colors: GameColors;
   isCorrect?: boolean;
@@ -15,7 +15,9 @@ export function AnswerCard({ answer, position, colors, isCorrect, isLocked }: An
   return (
     <View style={styles.content}>
       <Text style={[styles.position, { color: colors.muted }]}>{String(position + 1).padStart(2, '0')}</Text>
-      <Text style={[styles.answerText, { color: colors.text }]}>{answer.text}</Text>
+      <Text style={[styles.answerText, { color: answer ? colors.text : colors.muted }]}>
+        {answer ? answer.text : 'Choose an answer'}
+      </Text>
       {(isCorrect !== undefined || isLocked) && (
         <Text style={[styles.result, { color: isCorrect || isLocked ? colors.success : colors.error }]}>
           {isLocked ? 'LOCKED' : isCorrect ? 'CORRECT' : 'NOT YET'}
