@@ -1,86 +1,70 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Round, Team } from '../types/game';
+import { fonts, GameColors } from '../theme';
 
 interface RoundSummaryProps {
   round: Round;
   team: Team;
+  questionNumber: number;
+  turnNumber: number;
+  colors: GameColors;
 }
 
-export function RoundSummary({ round, team }: RoundSummaryProps) {
+export function RoundSummary({ round, team, questionNumber, turnNumber, colors }: RoundSummaryProps) {
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.teamName}>{team.name}</Text>
-        {round.isRebound && (
-          <View style={styles.reboundBadge}>
-            <Text style={styles.reboundText}>REBOUND</Text>
-          </View>
-        )}
+    <View style={[styles.row, { borderBottomColor: colors.border }]}>
+      <View style={styles.details}>
+        <Text style={[styles.meta, { color: colors.muted }]}>
+          Q{String(questionNumber).padStart(2, '0')} / TURN {turnNumber}{round.isRebound ? ' / REBOUND' : ''}
+        </Text>
+        <Text style={[styles.teamName, { color: colors.text }]}>{team.name}</Text>
       </View>
-      <View style={styles.stats}>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Correct Positions</Text>
-          <Text style={styles.statValue}>{round.correctPositions.length}</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={styles.statLabel}>Points Earned</Text>
-          <Text style={styles.statValue}>{round.pointsEarned}</Text>
-        </View>
+      <View style={styles.stat}>
+        <Text style={[styles.statLabel, { color: colors.muted }]}>FOUND</Text>
+        <Text style={[styles.statValue, { color: colors.text }]}>{round.correctPositions.length}</Text>
+      </View>
+      <View style={styles.stat}>
+        <Text style={[styles.statLabel, { color: colors.muted }]}>PTS</Text>
+        <Text style={[styles.statValue, { color: colors.primary }]}>+{round.pointsEarned}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#fff',
-    padding: 16,
-    marginVertical: 8,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  header: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    borderBottomWidth: 1,
+    minHeight: 65,
+    paddingVertical: 10,
+  },
+  details: {
+    flex: 1,
+    minWidth: 0,
+    paddingRight: 8,
+  },
+  meta: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
   },
   teamName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
+    fontFamily: fonts.bodyStrong,
+    fontSize: 14,
+    marginTop: 4,
   },
-  reboundBadge: {
-    backgroundColor: '#ffc107',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
-  reboundText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  stats: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  statItem: {
-    alignItems: 'center',
+  stat: {
+    width: 54,
+    alignItems: 'flex-end',
   },
   statLabel: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 4,
+    fontFamily: fonts.mono,
+    fontSize: 10,
   },
   statValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#007bff',
+    fontFamily: fonts.monoBold,
+    fontSize: 17,
+    marginTop: 4,
   },
 });

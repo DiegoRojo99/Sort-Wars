@@ -1,74 +1,54 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Answer } from '../types/game';
+import { fonts, GameColors } from '../theme';
 
 interface AnswerCardProps {
-  answer: Answer;
+  answer: Answer | null;
   position: number;
+  colors: GameColors;
   isCorrect?: boolean;
-  onPress?: () => void;
+  isLocked?: boolean;
 }
 
-export function AnswerCard({ answer, position, isCorrect, onPress }: AnswerCardProps) {
+export function AnswerCard({ answer, position, colors, isCorrect, isLocked }: AnswerCardProps) {
   return (
-    <TouchableOpacity
-      style={[
-        styles.card,
-        isCorrect === true && styles.correct,
-        isCorrect === false && styles.incorrect,
-      ]}
-      onPress={onPress}
-      disabled={!onPress}
-    >
-      <View style={styles.positionBadge}>
-        <Text style={styles.positionText}>{position + 1}</Text>
-      </View>
-      <Text style={styles.answerText}>{answer.text}</Text>
-    </TouchableOpacity>
+    <View style={styles.content}>
+      <Text style={[styles.position, { color: colors.muted }]}>{String(position + 1).padStart(2, '0')}</Text>
+      <Text style={[styles.answerText, { color: answer ? colors.text : colors.muted }]}>
+        {answer ? answer.text : 'Choose an answer'}
+      </Text>
+      {(isCorrect !== undefined || isLocked) && (
+        <Text style={[styles.result, { color: isCorrect || isLocked ? colors.success : colors.error }]}>
+          {isLocked ? 'LOCKED' : isCorrect ? 'CORRECT' : 'NOT YET'}
+        </Text>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    marginVertical: 8,
-    borderRadius: 12,
+  content: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    paddingVertical: 10,
+    paddingLeft: 14,
   },
-  correct: {
-    backgroundColor: '#d4edda',
-    borderColor: '#28a745',
-    borderWidth: 2,
-  },
-  incorrect: {
-    backgroundColor: '#f8d7da',
-    borderColor: '#dc3545',
-    borderWidth: 2,
-  },
-  positionBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#007bff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  positionText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+  position: {
+    width: 31,
+    fontFamily: fonts.mono,
+    fontSize: 12,
   },
   answerText: {
-    fontSize: 16,
+    fontFamily: fonts.bodyStrong,
+    fontSize: 15,
     flex: 1,
-    color: '#333',
+  },
+  result: {
+    fontFamily: fonts.monoBold,
+    fontSize: 10,
+    marginHorizontal: 12,
   },
 });

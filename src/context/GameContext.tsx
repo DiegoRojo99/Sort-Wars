@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { GameState, Team, Round, Answer } from '../types/game';
 import { mockQuestions } from '../utils/questions';
-import { calculatePoints, isAllCorrect } from '../utils/scoring';
+import { calculatePoints } from '../utils/scoring';
+import { getTeamIndexForTurn, isRoundComplete } from '../utils/gameRules';
 
 interface GameContextType {
   gameState: GameState;
@@ -58,7 +59,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     // Create new round (turn)
     const newRound: Round = {
-      id: `round-${Date.now()}`,
+      id: `round-${currentQuestion.id}-${previousRounds.length + 1}`,
       questionId: currentQuestion.id,
       teamId: currentTeam.id,
       attempts: [answers],
@@ -89,13 +90,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       r => r.questionId === currentQuestion.id
     );
     const turnsTaken = roundsForCurrentQuestion.length;
-    const lastAttempt = roundsForCurrentQuestion.length > 0
-      ? roundsForCurrentQuestion[roundsForCurrentQuestion.length - 1].attempts[0]
-      : null;
-    const allCorrect = lastAttempt ? isAllCorrect(lastAttempt) : false;
-
     // Determine if round should end (all correct or 3 turns)
-    if (allCorrect || turnsTaken >= 3) {
+    if (isRoundComplete(roundsForCurrentQuestion, currentQuestion.answers.length)) {
       // Move to next question
       const nextQuestionIndex = currentQuestionIndex + 1;
       if (nextQuestionIndex >= mockQuestions.length) {
@@ -109,7 +105,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setGameState(prev => ({
           ...prev,
           currentQuestionIndex: nextQuestionIndex,
-          currentTeamIndex: getFirstTeamIndexForRound(prev.currentRound + 1),
+          currentTeamIndex: getTeamIndexForTurn(prev.currentRound + 1, 1),
           currentRound: prev.currentRound + 1,
         }));
       }
@@ -121,58 +117,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
         currentTeamIndex: getTeamIndexForTurn(prev.currentRound, nextTurn),
         currentRound: prev.currentRound, // round number stays the same for the question
       }));
-    }
-  };
-
-  // Helper: Get the team index for a given round and turn (1-based)
-  function getTeamIndexForTurn(roundNumber: number, turnNumber: number): number {
-    // Odd rounds: A B A (0 1 0), Even rounds: B A B (1 0 1)
-    if (roundNumber % 2 === 1) {
-      return turnNumber === 2 ? 1 : 0;
-    } else {
-      return turnNumber === 2 ? 0 : 1;
-    }
-  }
-  // Helper: Get the first team index for a round
-  function getFirstTeamIndexForRound(roundNumber: number): number {
-    return roundNumber % 2 === 1 ? 0 : 1;
-  }
-
-  const nextRound = () => {
-    const roundsForCurrentQuestion = gameState.rounds.filter(
-      r => r.questionId === mockQuestions[gameState.currentQuestionIndex].id
-    );
-
-    // Check if we completed 3 rounds for current question (A -> B -> A)
-    if (roundsForCurrentQuestion.length >= 3) {
-      // Move to next question
-      const nextQuestionIndex = gameState.currentQuestionIndex + 1;
-      
-      if (nextQuestionIndex >= mockQuestions.length) {
-        // Game finished
-        setGameState({
-          ...gameState,
-          gamePhase: 'finished',
-        });
-      } else {
-        // Next question, reset to team A
-        setGameState({
-          ...gameState,
-          currentQuestionIndex: nextQuestionIndex,
-          currentTeamIndex: 0,
-          currentRound: 1,
-        });
-      }
-    } else {
-      // Switch teams or continue round sequence
-      const nextTeamIndex = roundsForCurrentQuestion.length === 1 ? 1 : 0;
-      const nextRoundNumber = roundsForCurrentQuestion.length + 1;
-      
-      setGameState({
-        ...gameState,
-        currentTeamIndex: nextTeamIndex,
-        currentRound: nextRoundNumber,
-      });
     }
   };
 

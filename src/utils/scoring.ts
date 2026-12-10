@@ -1,4 +1,4 @@
-import { Answer } from '../types/game';
+import type { Answer } from '../types/game';
 
 /**
  * Calculate points earned for a new attempt
@@ -25,11 +25,4 @@ export function calculatePoints(
     points: newCorrectPositions.length,
     correctPositions: [...previousCorrectPositions, ...newCorrectPositions]
   };
-}
-
-/**
- * Check if all answers are in correct positions
- */
-export function isAllCorrect(attempt: Answer[]): boolean {
-  return attempt.every((answer, index) => answer.correctPosition === index);
 }
