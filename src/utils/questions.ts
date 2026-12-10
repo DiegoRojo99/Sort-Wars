@@ -156,6 +156,3 @@ export const questionBank: Question[] = [
     ['https://www.nobelprize.org/prizes/lists/all-nobel-prizes-in-physics/'],
     ['Roger Penrose', 'Giorgio Parisi', 'Alain Aspect', 'Anne L’Huillier', 'Geoffrey Hinton', 'John Clarke']),
 ];
-
-// Keep the current fixed six-round game unchanged until configurable matches are connected.
-export const mockQuestions = questionBank.slice(0, 6);

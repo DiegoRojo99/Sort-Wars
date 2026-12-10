@@ -7,13 +7,14 @@ Two teams compete over **six rounds**, sorting six answers per round and earning
 
 ## 🎮 Gameplay
 
-- Each round has one question and up to three turns. Starting teams alternate:
+- Each match draws six different questions from the mixed bank. Each round has one question and up to three turns. Starting teams alternate:
   **A → B → A**, **B → A → B**, repeated for six rounds.
 - Between turns, the next team is shown before play resumes. Pass the phone when the team changes, then continue when ready.
 - Select answers in order to fill the open positions. You can remove a selection or use the arrows to reorder selected answers before submitting.
 - Each newly correct position earns one point. Correct answers stay visible and locked in place for the next team's rebound.
 - On a rebound, select the remaining answers again; the arrows swap selected answers across locked positions. The round ends when all six positions are found or after the third turn.
 - The team with the highest score after all six rounds wins; equal scores are a tie.
+- The default match is untimed. The engine also supports configurable round counts and timed turns; setup controls and match restoration are planned.
 
 ---
 

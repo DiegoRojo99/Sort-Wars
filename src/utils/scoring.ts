@@ -1,17 +1,17 @@
-import type { Answer } from '../types/game';
+import type { AnswerSlot } from '../types/game';
 
 /**
  * Calculate points earned for a new attempt
  * Points are only awarded for newly correct positions
  */
 export function calculatePoints(
-  currentAttempt: Answer[],
+  currentAttempt: AnswerSlot[],
   previousCorrectPositions: number[]
 ): { points: number; correctPositions: number[] } {
   const correctPositions: number[] = [];
   
   currentAttempt.forEach((answer, index) => {
-    if (answer.correctPosition === index) {
+    if (answer?.correctPosition === index) {
       correctPositions.push(index);
     }
   });

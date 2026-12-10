@@ -1,6 +1,6 @@
 # Match rules
 
-This document defines the intended rules for configurable matches. The existing app does not yet implement all of these settings; see the [initial roadmap](roadmaps/Initial.md) for implementation order.
+This document defines the rules for configurable matches. The engine supports these settings, but match-creation controls and restoration after the app is terminated are still planned; see the [initial roadmap](roadmaps/Initial.md).
 
 ## Match creation
 

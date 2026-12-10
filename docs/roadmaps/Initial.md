@@ -4,7 +4,7 @@
 
 Turn the existing two-team, pass-the-phone prototype into a complete, replayable Android game ready for an initial Play Store release.
 
-The current game already has team setup, six fixed questions, alternating turns, rebounds, handoffs, scoring, and a results screen. Match settings and question selection are not yet configurable, and game state is currently held in memory.
+The current game has team setup, randomly selected questions, alternating turns, rebounds, handoffs, scoring, and a results screen. The engine supports configurable matches, but setup controls are not yet exposed and game state is currently held in memory.
 
 ## Product direction
 
@@ -39,7 +39,7 @@ The current game already has team setup, six fixed questions, alternating turns,
 - [x] Decide how to reduce repetition across consecutive matches and handle insufficient eligible questions without silently changing settings.
 - [x] Test selection, validation, and insufficient-content cases.
 
-The bank and selection helper are ready for phase 3; the existing game still uses its fixed six questions. See [question bank guidance](../Questions.md).
+The game now selects from the bank. See [question bank guidance](../Questions.md).
 
 ## 3. Make the game engine configurable
 
@@ -47,12 +47,14 @@ The bank and selection helper are ready for phase 3; the existing game still use
 
 **Outcome:** The existing game flow follows a match's selected configuration reliably.
 
-- [ ] Store match configuration and the selected questions with the match instead of relying on fixed globals.
-- [ ] Support the chosen round counts while preserving alternating starters, rebounds, scoring, early completion, and final results.
-- [ ] Implement the chosen timer behavior, including handoffs, expiry, backgrounding, and incomplete answers; untimed matches must still work.
-- [ ] Ensure turn submission and timeout cannot score or advance the same turn twice.
-- [ ] Update round, turn, and question progress to reflect the actual match.
-- [ ] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
+- [x] Store match configuration and the selected questions with the match instead of relying on fixed globals.
+- [x] Support the chosen round counts while preserving alternating starters, rebounds, scoring, early completion, and final results.
+- [x] Implement the chosen timer behavior, including handoffs, expiry, backgrounding, and incomplete answers; untimed matches must still work.
+- [x] Ensure turn submission and timeout cannot score or advance the same turn twice.
+- [x] Update round, turn, and question progress to reflect the actual match.
+- [x] Add focused rule and full-match tests for configuration, timers, transitions, and edge cases.
+
+The current setup still starts a six-round, untimed match. Settings controls are phase 4; restoring a match after process termination is phase 5.
 
 ## 4. Create the app and match-setup experience
 

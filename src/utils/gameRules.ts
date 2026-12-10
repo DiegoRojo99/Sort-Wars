@@ -1,6 +1,4 @@
-import type { Answer, Round } from '../types/game';
-
-export type AnswerSlot = Answer | null;
+import type { Answer, AnswerSlot, Round } from '../types/game';
 
 export function getTeamIndexForTurn(roundNumber: number, turnNumber: number): number {
   return (roundNumber + turnNumber) % 2;
