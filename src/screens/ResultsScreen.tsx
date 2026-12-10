@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
+import { useFeedback } from '../context/FeedbackContext';
 import { Masthead } from '../components/Masthead';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { RoundSummary } from '../components/RoundSummary';
+import { SubtleEntrance } from '../components/SubtleEntrance';
 import { formatTimeLimit } from '../utils/gameRules';
 import { fonts, useGameTheme } from '../theme';
 
@@ -24,7 +26,16 @@ type ResultsScreenProps = {
 export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const { gameState, startGame, resetGame } = useGame();
   const { colors } = useGameTheme();
+  const { playFeedback } = useFeedback();
   const [startingRematch, setStartingRematch] = useState(false);
+  const announced = useRef(false);
+
+  useEffect(() => {
+    if (!announced.current && gameState.gamePhase === 'finished') {
+      announced.current = true;
+      playFeedback('result');
+    }
+  }, [gameState.gamePhase, playFeedback]);
 
   useEffect(() => {
     if (startingRematch && gameState.gamePhase === 'playing') {
@@ -67,7 +78,7 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
             {gameState.config.roundCount} rounds / {formatTimeLimit(gameState.config.timeLimit)} / Mixed questions
           </Text>
 
-          <View style={styles.scoreboard}>
+          <SubtleEntrance style={styles.scoreboard}>
             {gameState.teams.map((team, index) => (
               <View
                 key={team.id}
@@ -88,7 +99,7 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
                 )}
               </View>
             ))}
-          </View>
+          </SubtleEntrance>
 
           <View style={[styles.summaryHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.summaryTitle, { color: colors.text }]}>Turn breakdown</Text>

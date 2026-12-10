@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  getTeamIndexForTurn, isRoundComplete, findNextMovableIndex,
+  getTeamIndexForTurn, isRoundComplete, getRoundAnswerReveal, findNextMovableIndex,
   createAnswerSlots, selectAnswer, removeAnswer, getSelectedMoveTarget, moveSelectedAnswer,
 } = require('../src/utils/gameRules.ts');
 const { calculatePoints } = require('../src/utils/scoring.ts');
@@ -25,6 +25,18 @@ test('a round ends when all positions are found or the third turn is played', ()
   assert.equal(isRoundComplete([turn([0, 1, 2])], 6), false);
   assert.equal(isRoundComplete([turn([0, 1, 2]), turn([0, 1, 2, 3, 4, 5])], 6), true);
   assert.equal(isRoundComplete([turn([]), turn([1]), turn([1, 4])], 6), true);
+});
+
+test('the correct order is revealed only after the round ends', () => {
+  const answers = questionBank[0].answers.slice().reverse();
+  const turn = correctPositions => ({ correctPositions });
+  assert.equal(getRoundAnswerReveal([], answers), null);
+  assert.equal(getRoundAnswerReveal([turn([0, 1])], answers), null);
+  assert.equal(getRoundAnswerReveal([turn([0]), turn([0, 1])], answers), null);
+  const afterThree = getRoundAnswerReveal([turn([0]), turn([0, 1]), turn([0, 1])], answers);
+  assert.deepEqual(afterThree.map(answer => answer.correctPosition), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(getRoundAnswerReveal([turn([0, 1, 2, 3, 4, 5])], answers), afterThree);
+  assert.equal(answers[0].correctPosition, 5);
 });
 
 test('rebound moves skip locked positions and cannot move locked answers', () => {

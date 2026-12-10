@@ -1,16 +1,18 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGame } from '../context/GameContext';
-import { formatTimeLimit, isRoundComplete } from '../utils/gameRules';
+import { useFeedback } from '../context/FeedbackContext';
+import { formatTimeLimit, getRoundAnswerReveal, isRoundComplete } from '../utils/gameRules';
 import { remainingTime } from '../utils/gameEngine';
 import type { GameAction } from '../utils/gameEngine';
 import { SortBoard } from '../components/SortBoard';
 import { TeamScore } from '../components/TeamScore';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Masthead } from '../components/Masthead';
+import { SubtleEntrance } from '../components/SubtleEntrance';
 import type { TurnState } from '../types/game';
 import { fonts, useGameTheme } from '../theme';
 
@@ -29,7 +31,16 @@ type GameScreenProps = {
 export function GameScreen({ navigation }: GameScreenProps) {
   const { gameState, dispatch } = useGame();
   const { colors } = useGameTheme();
+  const { playFeedback } = useFeedback();
   const turn = gameState.turn;
+  const previousPhase = useRef(turn?.phase);
+
+  useEffect(() => {
+    if (turn?.phase === 'results' && previousPhase.current === 'playing') {
+      playFeedback('result');
+    }
+    previousPhase.current = turn?.phase;
+  }, [playFeedback, turn?.phase]);
 
   useFocusEffect(useCallback(() => {
     const turnId = turn?.id;
@@ -130,35 +141,38 @@ export function GameScreen({ navigation }: GameScreenProps) {
     );
   }
 
+  const boardHeader = (
+    <>
+      <View style={styles.scoreboard}>
+        {gameState.teams.map((team, index) => (
+          <TeamScore
+            key={team.id}
+            team={team}
+            teamIndex={index}
+            colors={colors}
+            isActive={index === gameState.currentTeamIndex}
+          />
+        ))}
+      </View>
+      <View style={[styles.question, { borderBottomColor: colors.border }]}>
+        <View style={styles.questionMeta}>
+          <Text style={[styles.questionNumber, { color: colors.primary }]}>
+            QUESTION {String(gameState.currentQuestionIndex + 1).padStart(2, '0')} / {String(gameState.questions.length).padStart(2, '0')}
+          </Text>
+          <Text style={[styles.turnNumber, { color: colors.muted }]}>TURN {turnNumber} / 3</Text>
+        </View>
+        <Text style={[styles.questionText, { color: colors.text }]}>{currentQuestion.text}</Text>
+        <Text style={[styles.currentTeam, { color: colors.muted }]}>
+          {currentTeam.name}’s turn  ·  {formatTimeLimit(gameState.config.timeLimit)}
+        </Text>
+      </View>
+    </>
+  );
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <View style={styles.container}>
         <Masthead label="HOME" colors={colors} onAction={() => navigation.popTo('Home')} />
-
-        <View style={styles.scoreboard}>
-          {gameState.teams.map((team, index) => (
-            <TeamScore
-              key={team.id}
-              team={team}
-              teamIndex={index}
-              colors={colors}
-              isActive={index === gameState.currentTeamIndex}
-            />
-          ))}
-        </View>
-
-        <View style={[styles.question, { borderBottomColor: colors.border }]}>
-          <View style={styles.questionMeta}>
-            <Text style={[styles.questionNumber, { color: colors.primary }]}>
-              QUESTION {String(gameState.currentQuestionIndex + 1).padStart(2, '0')} / {String(gameState.questions.length).padStart(2, '0')}
-            </Text>
-            <Text style={[styles.turnNumber, { color: colors.muted }]}>TURN {turnNumber} / 3</Text>
-          </View>
-          <Text style={[styles.questionText, { color: colors.text }]}>{currentQuestion.text}</Text>
-          <Text style={[styles.currentTeam, { color: colors.muted }]}>
-            {currentTeam.name}’s turn  ·  {formatTimeLimit(gameState.config.timeLimit)}
-          </Text>
-        </View>
 
         {!showResults && turn.remainingMs !== null && (
           <View style={[styles.timerRow, { borderBottomColor: colors.border }]}>
@@ -176,18 +190,28 @@ export function GameScreen({ navigation }: GameScreenProps) {
 
         {!showResults ? (
           <SortBoard
+            header={boardHeader}
             answers={turn.answerOrder}
             slots={turn.slots}
             colors={colors}
-            onSelect={answer => dispatch({ type: 'select', turnId: turn.id, answerId: answer.id, now: performance.now() })}
-            onMove={(index, direction) => dispatch({ type: 'move', turnId: turn.id, index, direction, now: performance.now() })}
-            onRemove={index => dispatch({ type: 'remove', turnId: turn.id, index, now: performance.now() })}
+            onSelect={answer => {
+              dispatch({ type: 'select', turnId: turn.id, answerId: answer.id, now: performance.now() });
+              playFeedback('select');
+            }}
+            onMove={(index, direction) => {
+              dispatch({ type: 'move', turnId: turn.id, index, direction, now: performance.now() });
+              playFeedback('select');
+            }}
+            onRemove={index => {
+              dispatch({ type: 'remove', turnId: turn.id, index, now: performance.now() });
+              playFeedback('select');
+            }}
             onSubmit={() => dispatch({ type: 'submit', turnId: turn.id, now: performance.now() })}
             lockedPositions={correctPositions}
           />
         ) : (
-          <View style={styles.resultsContainer}>
-            <SortBoard answers={turn.answerOrder} slots={turn.slots} colors={colors} showResults />
+          <SubtleEntrance style={styles.resultsContainer}>
+            <SortBoard header={boardHeader} answers={turn.answerOrder} slots={turn.slots} colors={colors} showResults revealedAnswers={getRoundAnswerReveal(previousRounds, currentQuestion.answers)} />
             <View style={[styles.resultsInfo, { backgroundColor: colors.secondary }]}>
               <View style={styles.resultStat}>
                 <Text style={[styles.resultLabel, { color: colors.muted }]}>POSITIONS FOUND</Text>
@@ -202,7 +226,7 @@ export function GameScreen({ navigation }: GameScreenProps) {
               </View>
             </View>
             <PrimaryButton label={roundFinished ? 'Next round' : 'Next turn'} onPress={() => dispatch({ type: 'next', turnId: turn.id, now: performance.now() })} colors={colors} />
-          </View>
+          </SubtleEntrance>
         )}
       </View>
     </SafeAreaView>

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Masthead } from '../components/Masthead';
+import { useFeedback } from '../context/FeedbackContext';
 import { fonts, ThemePreference, useGameTheme, useThemePreference } from '../theme';
 
 type RootStackParamList = {
@@ -22,6 +23,7 @@ const choices: { value: ThemePreference; label: string; description: string }[] 
 export function SettingsScreen({ navigation }: { navigation: NativeStackNavigationProp<RootStackParamList, 'Settings'> }) {
   const { colors } = useGameTheme();
   const { preference, setPreference, saving, saveError } = useThemePreference();
+  const { settings, saving: savingFeedback, saveError: feedbackSaveError, hapticsAvailable, setFeedback } = useFeedback();
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -30,7 +32,7 @@ export function SettingsScreen({ navigation }: { navigation: NativeStackNavigati
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={[styles.eyebrow, { color: colors.primary }]}>MAKE IT YOURS</Text>
           <Text style={[styles.title, { color: colors.text }]}>Settings.</Text>
-          <Text style={[styles.description, { color: colors.muted }]}>Choose how Sort Wars looks on this device.</Text>
+          <Text style={[styles.description, { color: colors.muted }]}>Set up Sort Wars for this device.</Text>
           <Text style={[styles.section, { color: colors.text, borderBottomColor: colors.border }]}>Appearance</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="Appearance">
             {choices.map(choice => {
@@ -62,6 +64,38 @@ export function SettingsScreen({ navigation }: { navigation: NativeStackNavigati
               Could not save your preference. Please try selecting it again.
             </Text>
           )}
+          <Text style={[styles.section, { color: colors.text, borderBottomColor: colors.border }]}>Game feedback</Text>
+          {([
+            { key: 'sound' as const, label: 'Sound effects', description: 'Short cues for selections and results.', available: true },
+            { key: 'haptics' as const, label: 'Haptic feedback', description: hapticsAvailable ? 'A light touch for selections and results.' : 'Available on supported mobile devices.', available: hapticsAvailable },
+          ]).map(choice => {
+            const disabled = savingFeedback || !choice.available;
+            return (
+              <Pressable
+                key={choice.key}
+                onPress={() => void setFeedback({ ...settings, [choice.key]: !settings[choice.key] })}
+                disabled={disabled}
+                accessibilityRole="switch"
+                accessibilityLabel={choice.label}
+                accessibilityState={{ checked: settings[choice.key], disabled }}
+                aria-checked={settings[choice.key]}
+                style={[styles.choice, { borderBottomColor: colors.border }, !choice.available && { opacity: 0.6 }]}
+              >
+                <View style={styles.choiceText}>
+                  <Text style={[styles.choiceTitle, { color: colors.text }]}>{choice.label}</Text>
+                  <Text style={[styles.choiceDescription, { color: colors.muted }]}>{choice.description}</Text>
+                </View>
+                <Text style={[styles.toggle, { color: settings[choice.key] ? colors.primary : colors.muted }]}>
+                  {settings[choice.key] ? 'ON' : 'OFF'}
+                </Text>
+              </Pressable>
+            );
+          })}
+          {feedbackSaveError && (
+            <Text accessibilityRole="alert" style={[styles.error, { color: colors.error }]}>
+              Could not save your preference. Please try selecting it again.
+            </Text>
+          )}
           <Pressable style={styles.back} onPress={() => navigation.goBack()} accessibilityRole="button">
             <Text style={[styles.backText, { color: colors.primary }]}>←  Back</Text>
           </Pressable>
@@ -85,6 +119,7 @@ const styles = StyleSheet.create({
   choiceDescription: { fontFamily: fonts.body, fontSize: 12, marginTop: 4 },
   indicator: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   indicatorInner: { width: 10, height: 10, borderRadius: 5 },
+  toggle: { fontFamily: fonts.monoBold, fontSize: 12, marginLeft: 12 },
   error: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, marginTop: 14 },
   back: { minHeight: 48, justifyContent: 'center', marginTop: 16 },
   backText: { fontFamily: fonts.bodyStrong, fontSize: 14 },

@@ -13,6 +13,12 @@ export function isRoundComplete(rounds: Round[], answerCount: number): boolean {
   return !!lastRound && (lastRound.correctPositions.length === answerCount || rounds.length >= 3);
 }
 
+export function getRoundAnswerReveal(rounds: Round[], answers: Answer[]): Answer[] | null {
+  return isRoundComplete(rounds, answers.length)
+    ? [...answers].sort((a, b) => a.correctPosition - b.correctPosition)
+    : null;
+}
+
 export function findNextMovableIndex(
   index: number,
   direction: -1 | 1,

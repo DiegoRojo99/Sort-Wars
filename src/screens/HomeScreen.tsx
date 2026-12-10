@@ -20,9 +20,11 @@ type HomeScreenProps = {
 };
 
 const rules = [
-  'Select six answers in order, then adjust as needed.',
-  'Choose your match length and take up to three turns per round.',
-  'Score for new correct positions; they stay locked for rebounds.',
+  'Choose your teams, match length and an optional timer.',
+  'Tap answers to fill the order, then move or remove them before locking in.',
+  'Each new correct position earns a point and stays locked.',
+  'On a rebound, select the remaining answers. A round ends when all are found or after three turns.',
+  'Pass the phone when the next team is shown. Starting teams alternate each round.',
 ];
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
@@ -58,7 +60,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
           <View style={[styles.rulesHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.rulesTitle, { color: colors.text }]}>How to play</Text>
-            <Text style={[styles.rulesCaption, { color: colors.muted }]}>THE BASICS / 03</Text>
+            <Text style={[styles.rulesCaption, { color: colors.muted }]}>THE BASICS / 05</Text>
           </View>
           {rules.map((rule, index) => (
             <View key={rule} style={[styles.ruleRow, { borderBottomColor: colors.border }]}>
@@ -68,7 +70,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
               <Text style={[styles.ruleText, { color: colors.text }]}>{rule}</Text>
             </View>
           ))}
-          <Text style={[styles.footerNote, { color: colors.muted }]}>Most points at the end wins.</Text>
+          <Text style={[styles.footerNote, { color: colors.muted }]}>Most points wins. Equal scores are a tie.</Text>
           <Pressable style={styles.settingsButton} onPress={() => navigation.navigate('Settings')} accessibilityRole="button">
             <Text style={[styles.secondaryText, { color: colors.primary }]}>Settings  →</Text>
           </Pressable>

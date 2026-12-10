@@ -13,8 +13,13 @@ interface AnswerCardProps {
 }
 
 export function AnswerCard({ answer, position, colors, isCorrect, isLocked, showResults }: AnswerCardProps) {
+  const status = isLocked ? 'locked' : isCorrect === true ? 'correct' : isCorrect === false ? 'not correct yet' : '';
   return (
-    <View style={styles.content}>
+    <View
+      style={styles.content}
+      accessible
+      accessibilityLabel={`Position ${position + 1}, ${answer?.text ?? (showResults ? 'not placed' : 'empty')}${status ? `, ${status}` : ''}`}
+    >
       <Text style={[styles.position, { color: colors.muted }]}>{String(position + 1).padStart(2, '0')}</Text>
       <Text style={[styles.answerText, { color: answer ? colors.text : colors.muted }]}>
         {answer ? answer.text : showResults ? 'Not placed' : 'Choose an answer'}

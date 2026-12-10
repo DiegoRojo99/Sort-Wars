@@ -10,6 +10,7 @@ import { IBMPlexMono_700Bold } from '@expo-google-fonts/ibm-plex-mono/700Bold';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { GameProvider } from './src/context/GameContext';
+import { FeedbackProvider } from './src/context/FeedbackContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { GameSetupScreen } from './src/screens/GameSetupScreen';
 import { GameScreen } from './src/screens/GameScreen';
@@ -58,22 +59,24 @@ export default function App() {
 function AppContent() {
   const { isDark } = useGameTheme();
   return (
-    <GameProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="Home" component={HomeScreen} />
-          <Stack.Screen name="GameSetup" component={GameSetupScreen} />
-          <Stack.Screen name="Game" component={GameScreen} />
-          <Stack.Screen name="Results" component={ResultsScreen} />
-          <Stack.Screen name="Settings" component={SettingsScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-    </GameProvider>
+    <FeedbackProvider>
+      <GameProvider>
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{
+              headerShown: false,
+            }}
+          >
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="GameSetup" component={GameSetupScreen} />
+            <Stack.Screen name="Game" component={GameScreen} />
+            <Stack.Screen name="Results" component={ResultsScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+      </GameProvider>
+    </FeedbackProvider>
   );
 }

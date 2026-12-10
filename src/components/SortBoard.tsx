@@ -16,9 +16,11 @@ interface SortBoardProps {
   onSubmit?: () => void;
   showResults?: boolean;
   lockedPositions?: number[];
+  revealedAnswers?: Answer[] | null;
+  header?: React.ReactNode;
 }
 
-export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, onSubmit, showResults, lockedPositions = [] }: SortBoardProps) {
+export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, onSubmit, showResults, lockedPositions = [], revealedAnswers, header }: SortBoardProps) {
   const selectedAnswers = slots.filter((answer): answer is Answer => answer !== null);
   const availableAnswers = answers.filter(answer => !selectedAnswers.some(selected => selected.id === answer.id));
   const allSelected = selectedAnswers.length === answers.length;
@@ -31,11 +33,17 @@ export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, 
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator
       >
+        {header}
+        {showResults && (
+          <Text style={[styles.resultHint, { color: colors.muted }]}>
+            {revealedAnswers ? 'Round complete. Scroll for the correct order.' : 'Rebound available. Correct positions stay locked.'}
+          </Text>
+        )}
         {!showResults && (
           <>
             <View style={styles.heading}>
               <Text style={[styles.headingLabel, { color: colors.text }]}>Available answers</Text>
-              <Text style={[styles.instruction, { color: colors.muted }]}>
+              <Text accessibilityLiveRegion="polite" style={[styles.instruction, { color: colors.muted }]}>
                 {availableAnswers.length ? 'Tap to add in order' : 'All answers selected'}
               </Text>
             </View>
@@ -60,7 +68,7 @@ export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, 
         )}
         <View style={styles.heading}>
           <Text style={[styles.headingLabel, { color: colors.text }]}>{showResults ? 'Your results' : 'Your order'}</Text>
-          <Text style={[styles.instruction, { color: colors.muted }]}>
+          <Text accessibilityLiveRegion="polite" style={[styles.instruction, { color: colors.muted }]}>
             {showResults ? 'This turn' : `${selectedAnswers.length} / ${answers.length} placed`}
           </Text>
         </View>
@@ -73,7 +81,12 @@ export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, 
             return (
               <View
                 key={index}
-                style={[styles.answerRow, { borderBottomColor: colors.border }, index === slots.length - 1 && styles.lastRow]}
+                style={[
+                  styles.answerRow,
+                  { borderBottomColor: colors.border },
+                  (isCorrect !== undefined || isLocked) && { borderLeftWidth: 3, borderLeftColor: isCorrect || isLocked ? colors.success : colors.error },
+                  index === slots.length - 1 && styles.lastRow,
+                ]}
               >
                 <AnswerCard answer={answer} position={index} isCorrect={isCorrect} isLocked={isLocked} showResults={showResults} colors={colors} />
                 {!showResults && !isLocked && answer && (
@@ -112,6 +125,21 @@ export function SortBoard({ answers, slots, colors, onSelect, onMove, onRemove, 
             );
           })}
         </View>
+        {showResults && revealedAnswers && (
+          <>
+            <View style={styles.heading}>
+              <Text style={[styles.headingLabel, { color: colors.text }]}>Correct order</Text>
+              <Text style={[styles.instruction, { color: colors.muted }]}>ROUND COMPLETE</Text>
+            </View>
+            <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              {revealedAnswers.map((answer, index) => (
+                <View key={answer.id} style={[styles.answerRow, { borderBottomColor: colors.border }, index === revealedAnswers.length - 1 && styles.lastRow]}>
+                  <AnswerCard answer={answer} position={index} colors={colors} />
+                </View>
+              ))}
+            </View>
+          </>
+        )}
       </ScrollView>
       {onSubmit && (
         <PrimaryButton
@@ -145,6 +173,12 @@ const styles = StyleSheet.create({
   instruction: {
     fontFamily: fonts.body,
     fontSize: 12,
+  },
+  resultHint: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingTop: 12,
   },
   answersContainer: {
     flex: 1,
