@@ -1,8 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
+import { Masthead } from '../components/Masthead';
+import { PrimaryButton } from '../components/PrimaryButton';
 import { RoundSummary } from '../components/RoundSummary';
+import { fonts, useGameTheme } from '../theme';
 
 type RootStackParamList = {
   Home: undefined;
@@ -17,6 +21,7 @@ type ResultsScreenProps = {
 
 export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const { gameState, resetGame } = useGame();
+  const { colors } = useGameTheme();
 
   if (gameState.teams.length === 0) {
     return null;
@@ -25,160 +30,181 @@ export function ResultsScreen({ navigation }: ResultsScreenProps) {
   const winner = gameState.teams.reduce((prev, current) =>
     current.score > prev.score ? current : prev
   );
-
   const isTie = gameState.teams.every(team => team.score === winner.score);
+  const questionIds = [...new Set(gameState.rounds.map(round => round.questionId))];
 
-  const handlePlayAgain = () => {
+  const handleHome = () => {
     resetGame();
     navigation.popTo('Home');
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Game Over!</Text>
-        {isTie ? (
-          <Text style={styles.winnerText}>It's a Tie! 🤝</Text>
-        ) : (
-          <Text style={styles.winnerText}>🏆 {winner.name} Wins! 🏆</Text>
-        )}
-      </View>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <View style={styles.container}>
+        <Masthead label="FINAL RESULTS" colors={colors} />
+        <ScrollView style={styles.content} contentContainerStyle={styles.contentInner}>
+          <Text style={[styles.eyebrow, { color: colors.primary }]}>MATCH COMPLETE</Text>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {isTie ? 'It’s a tie.' : `${winner.name} wins.`}
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            {isTie ? 'Evenly matched to the end.' : 'The final scores are in.'}
+          </Text>
 
-      <View style={styles.scoresContainer}>
-        {gameState.teams.map(team => (
-          <View
-            key={team.id}
-            style={[
-              styles.teamScore,
-              team.id === winner.id && !isTie && styles.winnerScore,
-            ]}
-          >
-            <Text style={styles.teamName}>{team.name}</Text>
-            <Text style={styles.score}>{team.score}</Text>
-            <Text style={styles.scoreLabel}>points</Text>
+          <View style={styles.scoreboard}>
+            {gameState.teams.map((team, index) => (
+              <View
+                key={team.id}
+                style={[
+                  styles.teamScore,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  !isTie && team.id === winner.id && { backgroundColor: colors.primarySoft, borderBottomColor: colors.primary },
+                ]}
+              >
+                <Text style={[styles.teamLabel, { color: colors.muted }]}>TEAM {String(index + 1).padStart(2, '0')}</Text>
+                <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{team.name}</Text>
+                <View style={styles.scoreLine}>
+                  <Text style={[styles.score, { color: colors.text }]}>{team.score}</Text>
+                  <Text style={[styles.pointsLabel, { color: colors.muted }]}>PTS</Text>
+                </View>
+                {!isTie && team.id === winner.id && (
+                  <Text style={[styles.winnerLabel, { color: colors.primary }]}>WINNER</Text>
+                )}
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
 
-      <Text style={styles.summaryTitle}>Round Summary</Text>
-      <ScrollView style={styles.summaryContainer}>
-        {gameState.rounds.map((round, index) => {
-          const team = gameState.teams.find(t => t.id === round.teamId);
-          return team ? (
-            <RoundSummary key={round.id} round={round} team={team} />
-          ) : null;
-        })}
-      </ScrollView>
+          <View style={[styles.summaryHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.summaryTitle, { color: colors.text }]}>Turn breakdown</Text>
+            <Text style={[styles.summaryCaption, { color: colors.muted }]}>{gameState.rounds.length} TURNS</Text>
+          </View>
+          {gameState.rounds.map((round, index) => {
+            const team = gameState.teams.find(t => t.id === round.teamId);
+            const questionIndex = questionIds.indexOf(round.questionId);
+            const turnNumber = gameState.rounds.slice(0, index + 1).filter(r => r.questionId === round.questionId).length;
+            return team ? (
+              <RoundSummary
+                key={round.id}
+                round={round}
+                team={team}
+                questionNumber={questionIndex + 1}
+                turnNumber={turnNumber}
+                colors={colors}
+              />
+            ) : null;
+          })}
+        </ScrollView>
 
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={styles.playAgainButton}
-          onPress={handlePlayAgain}
-        >
-          <Text style={styles.playAgainText}>Play Again</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.homeButton}
-          onPress={() => {
-            resetGame();
-            navigation.popTo('Home');
-          }}
-        >
-          <Text style={styles.homeButtonText}>Back to Home</Text>
-        </TouchableOpacity>
+        <PrimaryButton label="Play again" onPress={handleHome} colors={colors} />
+        <Pressable style={styles.homeButton} onPress={handleHome} accessibilityRole="button">
+          <Text style={[styles.homeText, { color: colors.primary }]}>Back to home</Text>
+        </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    width: '100%',
+    maxWidth: 540,
+    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 8,
   },
-  header: {
-    backgroundColor: '#007bff',
-    padding: 24,
-    alignItems: 'center',
+  content: {
+    flex: 1,
+  },
+  contentInner: {
+    paddingTop: 25,
+    paddingBottom: 12,
+    paddingRight: 8,
+  },
+  eyebrow: {
+    fontFamily: fonts.monoBold,
+    fontSize: 11,
+    letterSpacing: 0.6,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 8,
+    fontFamily: fonts.heading,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -1,
+    marginTop: 8,
   },
-  winnerText: {
-    fontSize: 24,
-    color: '#fff',
-    fontWeight: 'bold',
+  subtitle: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    marginTop: 5,
   },
-  scoresContainer: {
+  scoreboard: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    padding: 16,
-    backgroundColor: '#fff',
-    marginBottom: 16,
+    gap: 8,
+    marginTop: 20,
+    marginBottom: 24,
   },
   teamScore: {
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#f8f9fa',
-    minWidth: 150,
+    flex: 1,
+    minWidth: 0,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    padding: 12,
   },
-  winnerScore: {
-    backgroundColor: '#d4edda',
-    borderColor: '#28a745',
-    borderWidth: 2,
+  teamLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
   },
   teamName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontFamily: fonts.heading,
+    fontSize: 14,
+    marginTop: 4,
+  },
+  scoreLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: 8,
   },
   score: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#007bff',
+    fontFamily: fonts.monoBold,
+    fontSize: 28,
   },
-  scoreLabel: {
-    fontSize: 14,
-    color: '#666',
+  pointsLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    marginLeft: 6,
+  },
+  winnerLabel: {
+    fontFamily: fonts.bodyStrong,
+    fontSize: 10,
+    letterSpacing: 0.5,
+    marginTop: 4,
+  },
+  summaryHeader: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    paddingBottom: 10,
   },
   summaryTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    paddingHorizontal: 16,
-    marginBottom: 8,
-  },
-  summaryContainer: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
-  actions: {
-    padding: 16,
-    backgroundColor: '#fff',
-  },
-  playAgainButton: {
-    backgroundColor: '#28a745',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  playAgainText: {
-    color: '#fff',
+    fontFamily: fonts.heading,
     fontSize: 18,
-    fontWeight: 'bold',
+  },
+  summaryCaption: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
   },
   homeButton: {
-    padding: 16,
+    minHeight: 44,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  homeButtonText: {
-    color: '#007bff',
-    fontSize: 16,
+  homeText: {
+    fontFamily: fonts.bodyStrong,
+    fontSize: 14,
   },
 });

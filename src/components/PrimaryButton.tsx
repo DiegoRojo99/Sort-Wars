@@ -6,25 +6,28 @@ interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
   colors: GameColors;
+  disabled?: boolean;
 }
 
-export function PrimaryButton({ label, onPress, colors }: PrimaryButtonProps) {
+export function PrimaryButton({ label, onPress, colors, disabled = false }: PrimaryButtonProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: pressed || hovered ? colors.primaryPressed : colors.primary },
+        { backgroundColor: disabled ? colors.secondary : pressed || hovered ? colors.primaryPressed : colors.primary },
       ]}
     >
-      <Text style={[styles.label, { color: colors.onPrimary }]}>{label}</Text>
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={[styles.arrow, { color: colors.onPrimary }]}>→</Text>
+      <Text style={[styles.label, { color: disabled ? colors.muted : colors.onPrimary }]}>{label}</Text>
+      <Text accessibilityElementsHidden importantForAccessibility="no" style={[styles.arrow, { color: disabled ? colors.muted : colors.onPrimary }]}>→</Text>
     </Pressable>
   );
 }

@@ -60,7 +60,7 @@ export default function App() {
           <Stack.Screen name="Results" component={ResultsScreen} />
         </Stack.Navigator>
       </NavigationContainer>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
     </GameProvider>
   );
 }

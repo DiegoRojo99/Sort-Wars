@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useGame } from '../context/GameContext';
@@ -9,6 +8,7 @@ import { isAllCorrect } from '../utils/scoring';
 import { SortBoard } from '../components/SortBoard';
 import { TeamScore } from '../components/TeamScore';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { Masthead } from '../components/Masthead';
 import { Answer } from '../types/game';
 import { fonts, useGameTheme } from '../theme';
 
@@ -25,7 +25,7 @@ type GameScreenProps = {
 
 export function GameScreen({ navigation }: GameScreenProps) {
   const { gameState, submitAnswer, nextTurnOrRound } = useGame();
-  const { colors, isDark } = useGameTheme();
+  const { colors } = useGameTheme();
   const [showResults, setShowResults] = useState(false);
 
   useEffect(() => {
@@ -58,12 +58,8 @@ export function GameScreen({ navigation }: GameScreenProps) {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
       <View style={styles.container}>
-        <View style={[styles.masthead, { borderBottomColor: colors.border }]}>
-          <Text style={[styles.wordmark, { color: colors.text }]}>SORT<Text style={{ color: colors.primary }}> / </Text>WARS</Text>
-          <Text style={[styles.mastheadDetail, { color: colors.muted }]}>THE MATCH</Text>
-        </View>
+        <Masthead label="THE MATCH" colors={colors} />
 
         <View style={styles.scoreboard}>
           {gameState.teams.map((team, index) => (
@@ -125,23 +121,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-  },
-  masthead: {
-    minHeight: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-  },
-  wordmark: {
-    fontFamily: fonts.heading,
-    fontSize: 17,
-    letterSpacing: -0.5,
-  },
-  mastheadDetail: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.8,
   },
   scoreboard: {
     flexDirection: 'row',

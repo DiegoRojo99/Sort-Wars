@@ -1,6 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Masthead } from '../components/Masthead';
+import { PrimaryButton } from '../components/PrimaryButton';
+import { fonts, useGameTheme } from '../theme';
 
 type RootStackParamList = {
   Home: undefined;
@@ -13,94 +17,125 @@ type HomeScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Home'>;
 };
 
+const rules = [
+  'Sort six answers into the correct order.',
+  'Teams alternate over up to three turns per question.',
+  'Score points for each newly correct position.',
+];
+
 export function HomeScreen({ navigation }: HomeScreenProps) {
+  const { colors } = useGameTheme();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>⚔️ Sort Wars</Text>
-      <Text style={styles.subtitle}>
-        Battle to sort answers correctly!
-      </Text>
-      <Text style={styles.description}>
-        Two teams compete to sort six answers in the correct order.
-        Earn points for every new correct position across three rounds (A → B → A).
-      </Text>
-      <TouchableOpacity
-        style={styles.startButton}
-        onPress={() => navigation.navigate('GameSetup')}
-      >
-        <Text style={styles.startButtonText}>Start New Game</Text>
-      </TouchableOpacity>
-      <View style={styles.rules}>
-        <Text style={styles.rulesTitle}>How to Play:</Text>
-        <Text style={styles.ruleItem}>• Each question has 6 answers to sort</Text>
-        <Text style={styles.ruleItem}>• 3 rounds per question: Team A → Team B → Team A</Text>
-        <Text style={styles.ruleItem}>• Points only for NEW correct positions</Text>
-        <Text style={styles.ruleItem}>• Highest score wins!</Text>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <View style={styles.container}>
+        <Masthead label="THE GAME" colors={colors} />
+        <ScrollView style={styles.content} contentContainerStyle={styles.contentInner}>
+          <View style={styles.intro}>
+            <Text style={[styles.eyebrow, { color: colors.primary }]}>TWO TEAMS. ONE ORDER.</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Think fast.{'\n'}Sort smarter.</Text>
+            <Text style={[styles.description, { color: colors.muted }]}>
+              Put your knowledge in order and outscore the other team.
+            </Text>
+          </View>
+
+          <View style={[styles.rulesHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.rulesTitle, { color: colors.text }]}>How to play</Text>
+            <Text style={[styles.rulesCaption, { color: colors.muted }]}>THE BASICS / 03</Text>
+          </View>
+          {rules.map((rule, index) => (
+            <View key={rule} style={[styles.ruleRow, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.ruleNumber, { color: colors.primary }]}>
+                {String(index + 1).padStart(2, '0')}
+              </Text>
+              <Text style={[styles.ruleText, { color: colors.text }]}>{rule}</Text>
+            </View>
+          ))}
+          <Text style={[styles.footerNote, { color: colors.muted }]}>Most points at the end wins.</Text>
+        </ScrollView>
+        <PrimaryButton label="Start new game" onPress={() => navigation.navigate('GameSetup')} colors={colors} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
-    padding: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: '100%',
+    maxWidth: 540,
+    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+  },
+  content: {
+    flex: 1,
+  },
+  contentInner: {
+    paddingBottom: 12,
+  },
+  intro: {
+    paddingTop: 38,
+    paddingBottom: 34,
+  },
+  eyebrow: {
+    fontFamily: fonts.monoBold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    marginBottom: 15,
   },
   title: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#007bff',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 20,
-    color: '#666',
-    marginBottom: 24,
+    fontFamily: fonts.heading,
+    fontSize: 37,
+    lineHeight: 44,
+    letterSpacing: -1.5,
   },
   description: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-    marginBottom: 32,
-    paddingHorizontal: 20,
-    lineHeight: 24,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 23,
+    marginTop: 16,
+    maxWidth: 340,
   },
-  startButton: {
-    backgroundColor: '#28a745',
-    paddingVertical: 16,
-    paddingHorizontal: 48,
-    borderRadius: 12,
-    marginBottom: 32,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  startButtonText: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  rules: {
-    backgroundColor: '#fff',
-    padding: 20,
-    borderRadius: 12,
-    width: '100%',
-    maxWidth: 400,
+  rulesHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    borderBottomWidth: 1,
+    paddingBottom: 12,
   },
   rulesTitle: {
+    fontFamily: fonts.heading,
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
   },
-  ruleItem: {
+  rulesCaption: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+  },
+  ruleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderBottomWidth: 1,
+    paddingVertical: 15,
+  },
+  ruleNumber: {
+    fontFamily: fonts.monoBold,
+    fontSize: 12,
+    width: 40,
+    paddingTop: 2,
+  },
+  ruleText: {
+    flex: 1,
+    fontFamily: fonts.body,
     fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    lineHeight: 21,
+  },
+  footerNote: {
+    fontFamily: fonts.bodyStrong,
+    fontSize: 12,
+    marginTop: 16,
   },
 });
